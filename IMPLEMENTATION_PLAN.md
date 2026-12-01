@@ -173,7 +173,7 @@ Deliverables: optional router, router examples, browser tests.
 - [x] Avoid automatic worker creation or startup.
 - [x] Support messages/errors and transferable data where appropriate.
 - [x] Test worker lifecycle and failure handling.
-- [ ] Benchmark worker startup and workload break-even point. *(Pending browser automation)*
+- [ ] Benchmark worker startup and workload break-even point. *(Browser timing pending)*
 - [x] Document when a Worker is not worthwhile.
 
 Deliverables: optional worker utilities only if justified, examples and tests.
@@ -190,7 +190,7 @@ Deliverables: optional worker utilities only if justified, examples and tests.
 - [x] Keep SW registration asynchronous and off the UI critical path.
 - [x] Support application-specific customization.
 - [x] Document browser limitations, secure-context requirements, lifecycle, and debugging.
-- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Offline reload/controller readiness currently failing; lifecycle unresolved)*
+- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Offline/controller lifecycle failing; update/stale-cache scenarios pending)*
 - [x] Verify no PWA artifact or overhead is included when disabled.
 
 Deliverables: optional PWA build tooling, generated artifacts, offline demo, tests and documentation.
@@ -223,7 +223,7 @@ Deliverables: optional DevTools/diagnostics.
 
 - [x] Add fixed benchmark workload names and payload reporting.
 - [x] Browser static HTML and WASM activation/failure tests.
-- [ ] Benchmark startup, payload, rendering, updates, memory, and navigation. *(Browser timing pending)*
+- [ ] Benchmark startup, payload, rendering, updates, memory, and navigation. *(Payload/scaffold measured; browser timing pending)*
 - [ ] Compare with Vanilla JS, Solid, Svelte, and selected Rust frameworks. *(Harness unavailable)*
 - [ ] Use identical workloads where possible.
 - [ ] Include constrained hardware and representative browsers.

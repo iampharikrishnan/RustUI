@@ -53,7 +53,7 @@ const report = {
     startupTiming: "not-measured",
     updateTiming: "not-measured",
     memory: "not-measured",
-    domMutationCount: "not-measured",
+    domMutationCount: "fixture-defined:1000-appends-and-removes",
   },
   limitations: [
     "No browser automation or Playwright harness is installed.",

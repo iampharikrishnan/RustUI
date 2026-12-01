@@ -255,6 +255,7 @@ Phase 16:
 | `npm run test:browser-apis` (Phase 16) | Passed: storage and timer smoke test. |
 | `npm run test:router` (Phase 16) | Passed: URL/query/hash and History navigation. |
 | `npm run test:worker` (Phase 16) | Passed: explicit Worker message/termination journey. |
+| `npm run test:performance` (Phase 16) | Passed: Chromium DOM mutation fixture. |
 | `cargo test -p fastui-router` | Passed: 7 route/lazy-route tests. |
 | `cargo test -p fastui-compiler` | Passed: 19 compiler tests plus 2 fixture tests. |
 | PWA strict offline reload test | Failed: root shell did not become available offline in Chromium. Not marked passed. |
