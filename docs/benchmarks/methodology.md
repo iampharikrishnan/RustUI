@@ -2,8 +2,9 @@
 
 ## Status
 
-No baseline or comparison measurements have been run. This document defines a reproducible
-methodology; it contains no performance results or claims.
+`npm run benchmark` records local Rust and Chromium measurements in
+[`phase15-report.json`](./phase15-report.json). These are descriptive measurements on one
+developer machine, not a stable benchmark baseline or a framework comparison.
 
 ## Environment record
 
@@ -74,8 +75,8 @@ Measured hello-world artifacts on the current Windows environment:
 
 | File | Raw | Gzip | Brotli |
 |---|---:|---:|---:|
-| `index.html` | 385 bytes | 255 bytes | 157 bytes |
-| `app.js` | 658 bytes | 348 bytes | 292 bytes |
+| `index.html` | 384 bytes | 254 bytes | 168 bytes |
+| `app.js` | 657 bytes | 348 bytes | 291 bytes |
 | `app.wasm` | 96 bytes | 100 bytes | 81 bytes |
 
 These are current reproducible release artifacts, not cross-browser or cross-device performance
@@ -90,12 +91,16 @@ Run:
 npm run benchmark
 ```
 
-This writes `docs/benchmarks/phase15-report.json` with:
+This builds the hello-world artifacts, measures Rust batching and Chromium browser/DOM/Worker/PWA
+workloads, and writes `docs/benchmarks/phase15-report.json` with:
 
 - Artifact raw/gzip/Brotli bytes
 - Fixed workload names
-- Platform and Node metadata
-- Explicit not-measured fields
+- Platform, browser, Node, Rust, and Cargo metadata
+- Sample counts and min/p50/p95/p99/max distributions
 - Known limitations
 
-Browser timing and framework comparisons require a separate browser harness and stable runner.
+Run browser suites sequentially: they and the benchmark server share port 4173. The current report
+uses headless Chromium and small synthetic workloads. It does not include constrained hardware,
+cross-browser results, full compiled FastUI application rendering, or Solid/Svelte/Leptos
+comparisons. Do not compare these results as if they were stable-runner performance gates.

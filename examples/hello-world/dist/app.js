@@ -8,7 +8,7 @@ const imports = {
 };
 
 async function activate() {
-  const response = await fetch("./app.wasm");
+  const response = await fetch("/app.wasm");
   if (!response.ok) {
     throw new Error(`WASM download failed: ${response.status}`);
   }

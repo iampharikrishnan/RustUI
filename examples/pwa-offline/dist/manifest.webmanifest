@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "description": "FastUI opt-in PWA offline shell example",
+  "display": "standalone",
+  "icons": [],
+  "name": "FastUI Offline Example",
+  "scope": "./",
+  "short_name": "FastUI PWA",
+  "start_url": "./",
+  "theme_color": "#ffffff"
+}

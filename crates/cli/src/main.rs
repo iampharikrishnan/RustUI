@@ -36,7 +36,12 @@ fn command_emit_html(path: Option<&str>) -> Result<(), String> {
         fs::read_to_string(path).map_err(|error| format!("could not read {path}: {error}"))?;
     let template =
         fastui_compiler::parse(&source).map_err(|diagnostic| format!("{path}: {diagnostic}"))?;
-    print!("{}", fastui_compiler::render_static_html(&template));
+    let analysis = fastui_compiler::analyze_template(&template);
+    if let Some(diagnostic) = analysis.unsupported_constructs.first() {
+        return Err(format!("{path}: {diagnostic}"));
+    }
+    let optimized = fastui_compiler::optimize_template(&template);
+    print!("{}", fastui_compiler::render_static_html(&optimized));
     Ok(())
 }
 
@@ -143,7 +148,7 @@ fn command_new(name: Option<&str>) -> Result<(), String> {
         .map_err(|error| format!("could not create project: {error}"))?;
 
     let mut manifest = HELLO_TEMPLATE_CARGO.to_owned();
-    manifest = manifest.replace("fastui-hello-world", &crate_name(name));
+    manifest = manifest.replace("fastui-app", &crate_name(name));
     fs::write(root.join("Cargo.toml"), manifest)
         .map_err(|error| format!("could not write Cargo.toml: {error}"))?;
     fs::write(root.join("src/lib.rs"), HELLO_LIB)
@@ -281,7 +286,12 @@ fn build_project(root: &Path) -> Result<(), String> {
                 .map_err(|error| format!("could not read app.fastui: {error}"))?;
             let template = fastui_compiler::parse(&source)
                 .map_err(|diagnostic| format!("app.fastui: {diagnostic}"))?;
-            let static_html = fastui_compiler::render_static_html(&template);
+            let analysis = fastui_compiler::analyze_template(&template);
+            if let Some(diagnostic) = analysis.unsupported_constructs.first() {
+                return Err(format!("app.fastui: {diagnostic}"));
+            }
+            let optimized = fastui_compiler::optimize_template(&template);
+            let static_html = fastui_compiler::render_static_html(&optimized);
             if index_html.contains("<!--fastui-static-->") {
                 index_html = index_html.replacen("<!--fastui-static-->", &static_html, 1);
             } else {
@@ -359,15 +369,17 @@ fn generate_pwa_artifacts(root: &Path, dist: &Path) -> Result<(), String> {
 
     let registration = r#"window.addEventListener("load", () => {
   if (!("serviceWorker" in navigator)) return;
-  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+  const isLocalhost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (!window.isSecureContext && location.protocol !== "https:" && !isLocalhost) return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
+    if (!hadController || refreshing) return;
     refreshing = true;
     window.location.reload();
   });
-  navigator.serviceWorker.register("./sw.js")
-    .then(registration => navigator.serviceWorker.ready)
+  navigator.serviceWorker.register("/sw.js")
+    .then(() => navigator.serviceWorker.ready)
     .catch(error => {
       console.error("FastUI Service Worker registration failed:", error);
     });
@@ -380,13 +392,13 @@ fn generate_pwa_artifacts(root: &Path, dist: &Path) -> Result<(), String> {
     let mut index = fs::read_to_string(&index_path)
         .map_err(|error| format!("could not read dist/index.html: {error}"))?;
     if !index.contains("manifest.webmanifest") {
-        let link = "    <link rel=\"manifest\" href=\"./manifest.webmanifest\">\n";
+        let link = "    <link rel=\"manifest\" href=\"/manifest.webmanifest\">\n";
         if let Some(position) = index.find("</head>") {
             index.insert_str(position, link);
         }
     }
     if !index.contains("pwa.js") {
-        let script = "    <script src=\"./pwa.js\" defer></script>\n";
+        let script = "    <script src=\"/pwa.js\" defer></script>\n";
         if let Some(position) = index.find("</body>") {
             index.insert_str(position, script);
         }
@@ -488,25 +500,33 @@ fn serve_connection(mut stream: TcpStream, dist: &Path) -> Result<(), String> {
         .read(&mut request)
         .map_err(|error| format!("could not read request: {error}"))?;
     let request_line = String::from_utf8_lossy(&request[..count]);
-    let path = request_line
+    let raw_path = request_line
         .lines()
         .next()
         .and_then(|line| line.split_whitespace().nth(1))
         .unwrap_or("/");
+    let path = raw_path.split('?').next().unwrap_or(raw_path);
 
     let relative = match path {
-        "/" => "index.html",
-        "/index.html" => "index.html",
-        "/app.js" => "app.js",
-        "/app.wasm" => "app.wasm",
-        "/manifest.webmanifest" => "manifest.webmanifest",
-        "/asset-manifest.json" => "asset-manifest.json",
-        "/sw.js" => "sw.js",
-        "/pwa.js" => "pwa.js",
-        _ => "index.html",
+        "/" | "/index.html" => Some("index.html"),
+        "/app.js" => Some("app.js"),
+        "/app.wasm" => Some("app.wasm"),
+        "/manifest.webmanifest" => Some("manifest.webmanifest"),
+        "/asset-manifest.json" => Some("asset-manifest.json"),
+        "/sw.js" => Some("sw.js"),
+        "/pwa.js" => Some("pwa.js"),
+        _ if is_missing_asset_path(path) => None,
+        _ => Some("index.html"),
     };
-    let file = fs::read(dist.join(relative))
-        .map_err(|error| format!("could not read {}: {error}", relative))?;
+    let Some(relative) = relative else {
+        return write_not_found(&mut stream);
+    };
+    let file_path = dist.join(relative);
+    if !file_path.is_file() {
+        return write_not_found(&mut stream);
+    }
+    let file =
+        fs::read(&file_path).map_err(|error| format!("could not read {}: {error}", relative))?;
     let content_type = match relative {
         "app.js" => "application/javascript",
         "app.wasm" => "application/wasm",
@@ -525,9 +545,58 @@ fn serve_connection(mut stream: TcpStream, dist: &Path) -> Result<(), String> {
         .map_err(|error| format!("could not write response: {error}"))
 }
 
+fn is_missing_asset_path(path: &str) -> bool {
+    if path.starts_with("/api/") {
+        return true;
+    }
+    let last_segment = path.rsplit('/').next().unwrap_or("");
+    last_segment.contains('.')
+}
+
+fn write_not_found(stream: &mut TcpStream) -> Result<(), String> {
+    let body = b"Not Found";
+    let headers = format!(
+        "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\n\r\n",
+        body.len()
+    );
+    stream
+        .write_all(headers.as_bytes())
+        .and_then(|_| stream.write_all(body))
+        .map_err(|error| format!("could not write 404 response: {error}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn request(dist: &Path, path: &str) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let mut client = TcpStream::connect(address).unwrap();
+        let (server, _) = listener.accept().unwrap();
+        write!(client, "GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n").unwrap();
+        serve_connection(server, dist).unwrap();
+
+        let mut response = Vec::new();
+        client.read_to_end(&mut response).unwrap();
+        String::from_utf8(response).unwrap()
+    }
+
+    fn temporary_dist() -> PathBuf {
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = env::temp_dir().join(format!(
+            "fastui-cli-http-{}-{timestamp}",
+            std::process::id()
+        ));
+        fs::create_dir(&path).unwrap();
+        fs::write(path.join("index.html"), "<main>shell</main>").unwrap();
+        fs::write(path.join("app.js"), "const app = true;").unwrap();
+        path
+    }
 
     #[test]
     fn crate_name_normalizes_project_names() {
@@ -540,6 +609,32 @@ mod tests {
     fn project_root_requires_manifest() {
         let result = project_root(Some("does-not-exist"));
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn missing_asset_paths_are_distinguished_from_spa_routes() {
+        assert!(is_missing_asset_path("/missing.wasm"));
+        assert!(is_missing_asset_path("/api/users"));
+        assert!(!is_missing_asset_path("/about"));
+        assert!(!is_missing_asset_path("/users/alice"));
+    }
+
+    #[test]
+    fn dev_server_strips_query_strings_and_returns_404_for_missing_assets() {
+        let dist = temporary_dist();
+
+        let queried_asset = request(&dist, "/app.js?v=1");
+        assert!(queried_asset.starts_with("HTTP/1.1 200 OK"));
+        assert!(queried_asset.ends_with("const app = true;"));
+
+        let missing_asset = request(&dist, "/missing.css?v=1");
+        assert!(missing_asset.starts_with("HTTP/1.1 404 Not Found"));
+
+        let spa_route = request(&dist, "/users/alice?tab=profile");
+        assert!(spa_route.starts_with("HTTP/1.1 200 OK"));
+        assert!(spa_route.ends_with("<main>shell</main>"));
+
+        fs::remove_dir_all(dist).unwrap();
     }
 
     #[test]

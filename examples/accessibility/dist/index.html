@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FastUI Accessibility Example</title>
+    <style>
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main><h1>Accessible FastUI Form</h1><form id="a11y-form"><label for="display-name">Display name</label><input id="display-name" name="display_name" required="true"><button type="submit">Save profile</button></form><p id="a11y-status" aria-live="polite">No changes saved.</p></main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

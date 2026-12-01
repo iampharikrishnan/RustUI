@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FastUI Offline PWA</title>
+      <link rel="manifest" href="/manifest.webmanifest">
+</head>
+  <body>
+    <main><h1>FastUI Offline PWA</h1><p>Static shell renders immediately; Service Worker caches shell and WASM assets.</p></main>
+    <p id="pwa-status">Static shell ready.</p>
+    <script type="module" src="/app.js"></script>
+      <script src="/pwa.js" defer></script>
+</body>
+</html>

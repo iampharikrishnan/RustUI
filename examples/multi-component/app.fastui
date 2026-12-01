@@ -1,0 +1,7 @@
+<main>
+  <h1>FastUI Multi-Component Application</h1>
+  <Card title="Profile" on:select={select_card}>
+    <Badge label={role} />
+    <p>Static slot content stays visible before WASM activation.</p>
+  </Card>
+</main>

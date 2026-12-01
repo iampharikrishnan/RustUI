@@ -1,0 +1,6 @@
+<main class="counter-app">
+  <h1>FastUI Counter</h1>
+  <p id="count">{count}</p>
+  <button id="dec" on:click={decrement}>-</button>
+  <button id="inc" on:click={increment}>+</button>
+</main>

@@ -1,0 +1,5 @@
+<main>
+  <h1>FastUI Explicit Worker Demo</h1>
+  <button id="run-worker" on:click={run_offloaded}>Run Offloaded Task</button>
+  <p id="worker-status" aria-live="polite">Worker idle (not started).</p>
+</main>

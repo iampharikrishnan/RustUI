@@ -1,0 +1,8 @@
+<main>
+  <h1>FastUI Router Demo</h1>
+  <nav aria-label="Primary">
+    <a href="/" on:click={nav_home}>Home</a>
+    <a href="/users/alice" on:click={nav_alice}>Alice</a>
+  </nav>
+  <p id="route-view">{current_route}</p>
+</main>

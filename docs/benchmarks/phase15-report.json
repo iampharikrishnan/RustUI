@@ -1,9 +1,15 @@
 {
-  "status": "fixture-complete-payload-measured",
-  "measuredAt": "2026-12-01T14:27:27.425Z",
+  "status": "measured-local-chromium-and-rust",
+  "measuredAt": "2026-12-01T16:13:52.593Z",
   "platform": {
     "os": "win32 10.0.26300",
-    "node": "v24.12.0"
+    "cpuModel": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "cpuLogicalCores": 8,
+    "memoryBytes": 8319787008,
+    "node": "v24.12.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "browser": "Chromium 158.0.8127.88"
   },
   "profile": {
     "cargo": "release",
@@ -28,66 +34,16 @@
     "pwa-first-repeat-load",
     "worker-without-offloading"
   ],
-  "fixture": {
-    "name": "counter",
-    "initialValue": 0,
-    "updates": 1000,
-    "changedBindingsPerUpdate": 1,
-    "duplicatedWritesPerUpdate": 0
-  },
-  "workloadFixtures": {
-    "counter": {
-      "operations": 1000,
-      "stateWrites": 1000,
-      "bindings": 1
-    },
-    "conditionalRegion": {
-      "operations": 1000,
-      "transitions": 1000,
-      "nodes": 2
-    },
-    "largeListInitialRender": {
-      "operations": 1,
-      "rows": 10000
-    },
-    "listInsertRemoveReorder": {
-      "operations": 300,
-      "insertions": 100,
-      "removals": 100,
-      "reorders": 100
-    },
-    "manyIndependentSignals": {
-      "operations": 10000,
-      "signals": 1000
-    },
-    "frequentUpdates": {
-      "operations": 10000,
-      "writesPerOperation": 1
-    },
-    "navigation": {
-      "operations": 1000,
-      "pushStateCalls": 1000
-    },
-    "workerWithAndWithoutOffloading": {
-      "operations": 100,
-      "payloadBytes": 65536
-    },
-    "pwaFirstAndRepeatLoad": {
-      "operations": 2,
-      "warm": false,
-      "repeatWarm": true
-    }
-  },
   "artifacts": {
     "index.html": {
-      "raw": 385,
-      "gzip": 255,
-      "brotli": 157
+      "raw": 384,
+      "gzip": 254,
+      "brotli": 168
     },
     "app.js": {
-      "raw": 658,
+      "raw": 657,
       "gzip": 348,
-      "brotli": 292
+      "brotli": 291
     },
     "app.wasm": {
       "raw": 96,
@@ -95,16 +51,288 @@
       "brotli": 81
     }
   },
+  "pwaArtifacts": {
+    "index.html": {
+      "raw": 481,
+      "gzip": 295,
+      "brotli": 199
+    },
+    "app.js": {
+      "raw": 657,
+      "gzip": 348,
+      "brotli": 291
+    },
+    "app.wasm": {
+      "raw": 96,
+      "gzip": 100,
+      "brotli": 81
+    },
+    "manifest.webmanifest": {
+      "raw": 214,
+      "gzip": 150,
+      "brotli": 110
+    },
+    "asset-manifest.json": {
+      "raw": 54,
+      "gzip": 56,
+      "brotli": 51
+    },
+    "sw.js": {
+      "raw": 1535,
+      "gzip": 557,
+      "brotli": 466
+    },
+    "pwa.js": {
+      "raw": 741,
+      "gzip": 360,
+      "brotli": 311
+    }
+  },
   "measurements": {
-    "browserTiming": "not-measured",
-    "startupTiming": "not-measured",
-    "updateTiming": "not-measured",
-    "memory": "not-measured",
-    "domMutationCount": "fixture-defined:1000-appends-and-removes"
+    "rustSchedulerOverhead": {
+      "direct1000Updates1Effect": {
+        "samples": 25,
+        "effectRuns": 1001,
+        "minUs": 373.7,
+        "p50Us": 429,
+        "p95Us": 510.1,
+        "p99Us": 544.6,
+        "maxUs": 544.6
+      },
+      "batched1000Updates1Effect": {
+        "samples": 25,
+        "effectRuns": 2,
+        "minUs": 110.2,
+        "p50Us": 114.6,
+        "p95Us": 190.4,
+        "p99Us": 197.5,
+        "maxUs": 197.5
+      },
+      "direct1000Signals1000Effects": {
+        "samples": 25,
+        "effectRuns": 2000,
+        "minUs": 408.4,
+        "p50Us": 503.7,
+        "p95Us": 679.6,
+        "p99Us": 850.2,
+        "maxUs": 850.2
+      },
+      "batched1000Signals1000Effects": {
+        "samples": 25,
+        "effectRuns": 2000,
+        "minUs": 487.7,
+        "p50Us": 608.3,
+        "p95Us": 1127.3,
+        "p99Us": 1673.1,
+        "maxUs": 1673.1
+      }
+    },
+    "browserStartup": {
+      "coldLoad": {
+        "samples": 10,
+        "minMs": 83.839,
+        "p50Ms": 96.903,
+        "p95Ms": 147.555,
+        "p99Ms": 147.555,
+        "maxMs": 147.555
+      },
+      "warmReload": {
+        "samples": 10,
+        "minMs": 51.488,
+        "p50Ms": 61.599,
+        "p95Ms": 80.106,
+        "p99Ms": 80.106,
+        "maxMs": 80.106
+      }
+    },
+    "domOperations": {
+      "textUpdates1000": {
+        "samples": 15,
+        "minMs": 0.1,
+        "p50Ms": 0.2,
+        "p95Ms": 0.5,
+        "p99Ms": 0.7,
+        "maxMs": 0.7
+      },
+      "appendRemove1000": {
+        "samples": 15,
+        "minMs": 0.6,
+        "p50Ms": 0.7,
+        "p95Ms": 0.8,
+        "p99Ms": 0.8,
+        "maxMs": 0.8
+      },
+      "conditionalToggle1000": {
+        "samples": 15,
+        "minMs": 0.3,
+        "p50Ms": 0.4,
+        "p95Ms": 0.5,
+        "p99Ms": 0.6,
+        "maxMs": 0.6
+      },
+      "list500FullReplaceReorder": {
+        "samples": 15,
+        "minMs": 0.6,
+        "p50Ms": 0.6,
+        "p95Ms": 0.8,
+        "p99Ms": 1.2,
+        "maxMs": 1.2
+      },
+      "list500KeyedReuseReorder": {
+        "samples": 15,
+        "minMs": 0.2,
+        "p50Ms": 0.4,
+        "p95Ms": 0.5,
+        "p99Ms": 0.8,
+        "maxMs": 0.8
+      }
+    },
+    "navigation1000PushState": {
+      "samples": 10,
+      "minMs": 216.8,
+      "p50Ms": 224.9,
+      "p95Ms": 309,
+      "p99Ms": 309,
+      "maxMs": 309
+    },
+    "usedJsHeapBytes": 2389089,
+    "workerStartup": {
+      "samples": 10,
+      "minMs": 6.5,
+      "p50Ms": 8.8,
+      "p95Ms": 19.8,
+      "p99Ms": 19.8,
+      "maxMs": 19.8
+    },
+    "workerBreakEven": {
+      "1KB_0iters": {
+        "mainThread": {
+          "samples": 7,
+          "minMs": 0,
+          "p50Ms": 0,
+          "p95Ms": 0.1,
+          "p99Ms": 0.1,
+          "maxMs": 0.1
+        },
+        "workerStructuredClone": {
+          "samples": 7,
+          "minMs": 0,
+          "p50Ms": 0.1,
+          "p95Ms": 8,
+          "p99Ms": 8,
+          "maxMs": 8
+        },
+        "workerTransferable": {
+          "samples": 7,
+          "minMs": 0,
+          "p50Ms": 0.1,
+          "p95Ms": 0.4,
+          "p99Ms": 0.4,
+          "maxMs": 0.4
+        }
+      },
+      "64KB_100kIters": {
+        "mainThread": {
+          "samples": 7,
+          "minMs": 0.2,
+          "p50Ms": 0.3,
+          "p95Ms": 0.7,
+          "p99Ms": 0.7,
+          "maxMs": 0.7
+        },
+        "workerStructuredClone": {
+          "samples": 7,
+          "minMs": 0.2,
+          "p50Ms": 0.4,
+          "p95Ms": 1,
+          "p99Ms": 1,
+          "maxMs": 1
+        },
+        "workerTransferable": {
+          "samples": 7,
+          "minMs": 0.1,
+          "p50Ms": 0.2,
+          "p95Ms": 0.4,
+          "p99Ms": 0.4,
+          "maxMs": 0.4
+        }
+      },
+      "512KB_2mIters": {
+        "mainThread": {
+          "samples": 7,
+          "minMs": 0.9,
+          "p50Ms": 2.1,
+          "p95Ms": 17.8,
+          "p99Ms": 17.8,
+          "maxMs": 17.8
+        },
+        "workerStructuredClone": {
+          "samples": 7,
+          "minMs": 1.3,
+          "p50Ms": 1.6,
+          "p95Ms": 3.3,
+          "p99Ms": 3.3,
+          "maxMs": 3.3
+        },
+        "workerTransferable": {
+          "samples": 7,
+          "minMs": 1.1,
+          "p50Ms": 1.2,
+          "p95Ms": 1.8,
+          "p99Ms": 1.8,
+          "maxMs": 1.8
+        }
+      },
+      "64KB_20mIters": {
+        "mainThread": {
+          "samples": 7,
+          "minMs": 9.4,
+          "p50Ms": 9.6,
+          "p95Ms": 10.1,
+          "p99Ms": 10.1,
+          "maxMs": 10.1
+        },
+        "workerStructuredClone": {
+          "samples": 7,
+          "minMs": 10.1,
+          "p50Ms": 10.9,
+          "p95Ms": 12.2,
+          "p99Ms": 12.2,
+          "maxMs": 12.2
+        },
+        "workerTransferable": {
+          "samples": 7,
+          "minMs": 10.1,
+          "p50Ms": 10.5,
+          "p95Ms": 11.5,
+          "p99Ms": 11.5,
+          "maxMs": 11.5
+        }
+      }
+    },
+    "pwaLoadComparison": {
+      "uncontrolledFirstLoad": {
+        "samples": 5,
+        "minMs": 102.041,
+        "p50Ms": 129.255,
+        "p95Ms": 159.033,
+        "p99Ms": 159.033,
+        "maxMs": 159.033
+      },
+      "swControlledRepeatLoad": {
+        "samples": 5,
+        "minMs": 65.722,
+        "p50Ms": 81.118,
+        "p95Ms": 163.628,
+        "p99Ms": 163.628,
+        "maxMs": 163.628
+      }
+    }
   },
   "limitations": [
-    "No browser automation or Playwright harness is installed.",
-    "No browser, device, CPU, cold/warm, or timing baseline was measured.",
-    "No comparison framework baseline was measured."
+    "Browser timing was measured locally on one Windows x64 developer machine in headless Chrome, not on constrained mobile hardware or a dedicated CI runner.",
+    "Firefox and Safari were not installed/probed in this environment.",
+    "External comparison frameworks (Solid, Svelte, Leptos) were not installed locally; only Vanilla DOM baselines (full-replace list vs keyed reuse, main thread vs Worker) were measured directly.",
+    "DOM mutation benchmarks execute native browser DOM operations matching FastUI's direct-DOM model rather than a full end-to-end compiled multi-view app."
   ]
 }

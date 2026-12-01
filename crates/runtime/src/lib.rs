@@ -1,5 +1,6 @@
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::hash::Hash;
 use std::rc::{Rc, Weak};
 
 type SignalId = usize;
@@ -19,7 +20,8 @@ struct RuntimeState {
     effect_stack: Vec<EffectId>,
     running_effects: Vec<EffectId>,
     batch_depth: usize,
-    queued_effects: Vec<EffectId>,
+    queued_effects: VecDeque<EffectId>,
+    queued_set: HashSet<EffectId>,
 }
 
 impl RuntimeState {
@@ -33,7 +35,8 @@ impl RuntimeState {
             effect_stack: Vec::new(),
             running_effects: Vec::new(),
             batch_depth: 0,
-            queued_effects: Vec::new(),
+            queued_effects: VecDeque::new(),
+            queued_set: HashSet::new(),
         }
     }
 
@@ -73,7 +76,9 @@ impl RuntimeState {
     fn dispose_effect(&mut self, effect_id: EffectId) {
         self.unsubscribe_effect(effect_id);
         self.effect_owners.remove(&effect_id);
-        self.queued_effects.retain(|queued| *queued != effect_id);
+        if self.queued_set.remove(&effect_id) {
+            self.queued_effects.retain(|queued| *queued != effect_id);
+        }
     }
 }
 
@@ -171,8 +176,8 @@ pub fn signal<T>(initial: T) -> Signal<T> {
 fn enqueue_or_run(effect_id: EffectId) {
     let is_batching = with_runtime(|runtime| {
         if runtime.batch_depth > 0 {
-            if !runtime.queued_effects.contains(&effect_id) {
-                runtime.queued_effects.push(effect_id);
+            if runtime.queued_set.insert(effect_id) {
+                runtime.queued_effects.push_back(effect_id);
             }
             true
         } else {
@@ -199,11 +204,11 @@ pub fn batch(operation: impl FnOnce()) {
 fn flush() {
     loop {
         let next = with_runtime(|runtime| {
-            if runtime.queued_effects.is_empty() {
-                None
-            } else {
-                Some(runtime.queued_effects.remove(0))
+            let id = runtime.queued_effects.pop_front();
+            if let Some(effect_id) = id {
+                runtime.queued_set.remove(&effect_id);
             }
+            id
         });
         let Some(effect_id) = next else {
             break;
@@ -245,6 +250,78 @@ impl Effect {
 
     pub fn is_active(&self) -> bool {
         self.inner.borrow().active
+    }
+}
+
+pub struct Derived<T> {
+    output: Signal<T>,
+    effect: Effect,
+}
+
+impl<T: Clone + PartialEq + 'static> Derived<T> {
+    pub fn new(compute: impl Fn() -> T + 'static) -> Self {
+        let initial = compute();
+        let output = signal(initial);
+        let output_for_effect = output.clone();
+        let effect = Effect::new(move || {
+            let next = compute();
+            let changed = *output_for_effect.value.borrow() != next;
+            if changed {
+                output_for_effect.set(next);
+            }
+        });
+        Self { output, effect }
+    }
+
+    pub fn get(&self) -> T {
+        self.output.get()
+    }
+
+    pub fn dispose(&mut self) {
+        self.effect.dispose();
+    }
+}
+
+pub fn derived<T: Clone + PartialEq + 'static>(compute: impl Fn() -> T + 'static) -> Derived<T> {
+    Derived::new(compute)
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum KeyedOp<K> {
+    Reuse(K),
+    Insert(K),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct KeyedPlan<K> {
+    pub removed: Vec<K>,
+    pub operations: Vec<KeyedOp<K>>,
+}
+
+pub fn plan_keyed_list_diff<K>(previous: &[K], next: &[K]) -> KeyedPlan<K>
+where
+    K: Eq + Hash + Clone,
+{
+    let next_set: HashSet<&K> = next.iter().collect();
+    let prev_set: HashSet<&K> = previous.iter().collect();
+    let removed = previous
+        .iter()
+        .filter(|key| !next_set.contains(*key))
+        .cloned()
+        .collect();
+    let operations = next
+        .iter()
+        .map(|key| {
+            if prev_set.contains(key) {
+                KeyedOp::Reuse(key.clone())
+            } else {
+                KeyedOp::Insert(key.clone())
+            }
+        })
+        .collect();
+    KeyedPlan {
+        removed,
+        operations,
     }
 }
 
@@ -412,10 +489,14 @@ impl<P> Drop for Component<P> {
 
 #[cfg(target_arch = "wasm32")]
 pub mod dom {
-    use super::Effect;
+    use super::{Effect, KeyedOp, plan_keyed_list_diff};
     use crate::Signal;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::hash::Hash;
+    use std::rc::Rc;
     use wasm_bindgen::{JsCast, JsValue, closure::Closure};
-    use web_sys::{Document, Element, Event, EventTarget, Node, Text};
+    use web_sys::{Document, Element, Event, EventTarget, HtmlElement, Node, Text};
 
     pub fn document() -> Document {
         web_sys::window()
@@ -471,6 +552,30 @@ pub mod dom {
         T: Clone + ToString + 'static,
     {
         Effect::new(move || node.set_data(&signal.get().to_string()))
+    }
+
+    pub fn toggle_class(element: &Element, class_name: &str, active: bool) {
+        let list = element.class_list();
+        if active {
+            let _ = list.add_1(class_name);
+        } else {
+            let _ = list.remove_1(class_name);
+        }
+    }
+
+    pub fn bind_class(element: Element, class_name: String, signal: Signal<bool>) -> Effect {
+        Effect::new(move || toggle_class(&element, &class_name, signal.get()))
+    }
+
+    pub fn set_style(element: &HtmlElement, property: &str, value: &str) {
+        let _ = element.style().set_property(property, value);
+    }
+
+    pub fn bind_style<T>(element: HtmlElement, property: String, signal: Signal<T>) -> Effect
+    where
+        T: Clone + ToString + 'static,
+    {
+        Effect::new(move || set_style(&element, &property, &signal.get().to_string()))
     }
 
     pub struct EventBinding {
@@ -567,6 +672,80 @@ pub mod dom {
                 effect,
                 marker: std::marker::PhantomData,
             }
+        }
+
+        pub fn dispose(&mut self) {
+            self.effect.dispose();
+        }
+    }
+
+    pub struct KeyedListBinding<K>
+    where
+        K: Eq + Hash + Clone + 'static,
+    {
+        effect: Effect,
+        nodes: Rc<RefCell<HashMap<K, Node>>>,
+    }
+
+    impl<K> KeyedListBinding<K>
+    where
+        K: Eq + Hash + Clone + 'static,
+    {
+        pub fn on<T, F>(parent: Element, signal: Signal<Vec<(K, T)>>, mut render: F) -> Self
+        where
+            T: Clone + 'static,
+            F: FnMut(&K, &T) -> Node + 'static,
+        {
+            let parent_for_effect = parent.clone();
+            let nodes: Rc<RefCell<HashMap<K, Node>>> = Rc::new(RefCell::new(HashMap::new()));
+            let nodes_for_effect = Rc::clone(&nodes);
+            let prev_keys: Rc<RefCell<Vec<K>>> = Rc::new(RefCell::new(Vec::new()));
+
+            let effect = Effect::new(move || {
+                let items = signal.get();
+                let next_keys: Vec<K> = items.iter().map(|(key, _)| key.clone()).collect();
+                let plan = {
+                    let prev = prev_keys.borrow();
+                    plan_keyed_list_diff(&prev, &next_keys)
+                };
+
+                let mut map = nodes_for_effect.borrow_mut();
+                for removed_key in &plan.removed {
+                    if let Some(node) = map.remove(removed_key)
+                        && node.parent_node().is_some()
+                    {
+                        let _ = parent_for_effect.remove_child(&node);
+                    }
+                }
+
+                let mut ordered_nodes = Vec::with_capacity(items.len());
+                for (op, (key, value)) in plan.operations.iter().zip(items.iter()) {
+                    let node = match op {
+                        KeyedOp::Reuse(k) => {
+                            map.get(k).cloned().unwrap_or_else(|| render(key, value))
+                        }
+                        KeyedOp::Insert(_) => render(key, value),
+                    };
+                    map.insert(key.clone(), node.clone());
+                    ordered_nodes.push(node);
+                }
+
+                let mut cursor = parent_for_effect.first_child();
+                for node in &ordered_nodes {
+                    if cursor.as_ref() != Some(node) {
+                        let _ = parent_for_effect.insert_before(node, cursor.as_ref());
+                    }
+                    cursor = node.next_sibling();
+                }
+
+                *prev_keys.borrow_mut() = next_keys;
+            });
+
+            Self { effect, nodes }
+        }
+
+        pub fn node_count(&self) -> usize {
+            self.nodes.borrow().len()
         }
 
         pub fn dispose(&mut self) {
@@ -872,5 +1051,97 @@ mod tests {
             }
         });
         assert_eq!(*calls.borrow(), 1);
+    }
+
+    #[test]
+    fn derived_expression_tracks_sources_and_skips_unchanged_outputs() {
+        let count = signal(2);
+        let is_even = derived({
+            let count = count.clone();
+            move || count.get() % 2 == 0
+        });
+        let observed = Rc::new(RefCell::new(Vec::new()));
+        let observed_for_effect = Rc::clone(&observed);
+        let _effect = Effect::new(move || {
+            observed_for_effect.borrow_mut().push(is_even.get());
+        });
+
+        count.set(4);
+        count.set(5);
+        assert_eq!(&*observed.borrow(), &[true, false]);
+    }
+
+    #[test]
+    fn repeated_list_of_signal_dependencies_tracks_all_items() {
+        let items = vec![signal(1), signal(2), signal(3)];
+        let sum = Rc::new(RefCell::new(0));
+        let sum_for_effect = Rc::clone(&sum);
+        let items_for_effect = items.clone();
+        let _effect = Effect::new(move || {
+            let total: i32 = items_for_effect.iter().map(Signal::get).sum();
+            *sum_for_effect.borrow_mut() = total;
+        });
+
+        assert_eq!(*sum.borrow(), 6);
+        items[1].set(20);
+        assert_eq!(*sum.borrow(), 24);
+    }
+
+    #[test]
+    fn error_values_propagate_cleanly_through_derived_and_effect() {
+        let raw_input = signal("10".to_owned());
+        let parsed = derived({
+            let raw_input = raw_input.clone();
+            move || {
+                raw_input
+                    .get()
+                    .parse::<i32>()
+                    .map_err(|_| "invalid integer")
+            }
+        });
+        let latest = Rc::new(RefCell::new(Ok(0)));
+        let latest_for_effect = Rc::clone(&latest);
+        let _effect = Effect::new(move || {
+            *latest_for_effect.borrow_mut() = parsed.get();
+        });
+
+        assert_eq!(*latest.borrow(), Ok(10));
+        raw_input.set("abc".to_owned());
+        assert_eq!(*latest.borrow(), Err("invalid integer"));
+        raw_input.set("42".to_owned());
+        assert_eq!(*latest.borrow(), Ok(42));
+    }
+
+    #[test]
+    fn repeated_mount_and_unmount_leaves_no_leaked_effects_or_subscriptions() {
+        let baseline_owners = with_runtime(|runtime| runtime.effect_owners.len());
+        let source = signal(0);
+        for step in 0..1000 {
+            let mut component = Component::new(step);
+            let source_for_effect = source.clone();
+            component.track_effect(Effect::new(move || {
+                let _ = source_for_effect.get();
+            }));
+            component.dispose();
+        }
+        let after_owners = with_runtime(|runtime| runtime.effect_owners.len());
+        let active_subscribers =
+            with_runtime(|runtime| runtime.subscriptions.get(&source.id).map_or(0, Vec::len));
+        assert_eq!(after_owners, baseline_owners);
+        assert_eq!(active_subscribers, 0);
+    }
+
+    #[test]
+    fn keyed_list_diff_preserves_identity_on_insert_remove_and_reorder() {
+        let plan = plan_keyed_list_diff(&["a", "b", "c"], &["c", "a", "d"]);
+        assert_eq!(plan.removed, vec!["b"]);
+        assert_eq!(
+            plan.operations,
+            vec![
+                KeyedOp::Reuse("c"),
+                KeyedOp::Reuse("a"),
+                KeyedOp::Insert("d"),
+            ]
+        );
     }
 }

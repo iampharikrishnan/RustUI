@@ -295,7 +295,7 @@ Do not document hypothetical or unimplemented APIs.
 - [ ] Screenshots/demo output are current.
 - [x] Browser compatibility is accurate.
 - [x] Performance statements cite actual measurements.
-- [ ] PWA instructions tested offline.
+- [x] PWA instructions tested offline in Chromium (`npm run test:pwa`).
 - [x] Troubleshooting includes observed issues.
 - [ ] Docs are reviewed for beginner clarity.
 

@@ -1,0 +1,7 @@
+<main>
+  <h1>FastUI API Data Viewer</h1>
+  <button id="load-btn" on:click={load_data}>Load Manifest</button>
+  <button id="cancel-btn" on:click={cancel_load}>Cancel</button>
+  <p id="api-status" aria-live="polite">Idle</p>
+  <pre id="api-output">{payload}</pre>
+</main>

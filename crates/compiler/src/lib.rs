@@ -185,6 +185,325 @@ pub struct OptimizationReport {
     pub static_html_bytes: usize,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BindingDependency {
+    pub expression: String,
+    pub identifiers: Vec<String>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StaticAnalysisReport {
+    pub dependencies: Vec<BindingDependency>,
+    pub unused_bindings: Vec<String>,
+    pub dead_branches: usize,
+    pub unsupported_constructs: Vec<Diagnostic>,
+}
+
+pub fn analyze_template(template: &Template) -> StaticAnalysisReport {
+    let mut report = StaticAnalysisReport {
+        dependencies: Vec::new(),
+        unused_bindings: Vec::new(),
+        dead_branches: 0,
+        unsupported_constructs: Vec::new(),
+    };
+    for node in &template.nodes {
+        analyze_static_node(node, &mut report);
+    }
+    report
+}
+
+fn analyze_static_node(node: &Node, report: &mut StaticAnalysisReport) {
+    match node {
+        Node::Element(element) => {
+            if matches!(element.name.as_str(), "script" | "style") {
+                report.unsupported_constructs.push(Diagnostic {
+                    message: format!(
+                        "raw <{}> element in template markup is unsupported; use static assets or CSS files",
+                        element.name
+                    ),
+                    span: element.span,
+                    suggestion: Some("move scripts to app.js or styles to a CSS stylesheet".to_owned()),
+                });
+            }
+            for attribute in &element.attributes {
+                match &attribute.kind {
+                    AttributeKind::Static(value) => {
+                        if matches!(attribute.name.as_str(), "href" | "src")
+                            && value.trim().to_ascii_lowercase().starts_with("javascript:")
+                        {
+                            report.unsupported_constructs.push(Diagnostic {
+                                message: format!(
+                                    "unsafe javascript: URL in attribute '{}'",
+                                    attribute.name
+                                ),
+                                span: attribute.span,
+                                suggestion: Some(
+                                    "use an explicit https:/relative URL and on:click handler"
+                                        .to_owned(),
+                                ),
+                            });
+                        }
+                    }
+                    AttributeKind::Dynamic(expr) => {
+                        record_dependency(expr, attribute.span, report);
+                    }
+                    AttributeKind::Property(expr) => {
+                        let prop_name = attribute
+                            .name
+                            .strip_prefix("prop:")
+                            .unwrap_or(&attribute.name);
+                        if prop_name.eq_ignore_ascii_case("innerHTML")
+                            || prop_name.eq_ignore_ascii_case("outerHTML")
+                        {
+                            report.unsupported_constructs.push(Diagnostic {
+                                message: format!(
+                                    "unsafe HTML property binding 'prop:{prop_name}' is disallowed by default"
+                                ),
+                                span: attribute.span,
+                                suggestion: Some("bind text nodes or explicit DOM elements instead".to_owned()),
+                            });
+                        }
+                        record_dependency(expr, attribute.span, report);
+                    }
+                    AttributeKind::Event(expr) => {
+                        record_dependency(expr, attribute.span, report);
+                    }
+                }
+            }
+            for child in &element.children {
+                analyze_static_node(child, report);
+            }
+        }
+        Node::Text(_) => {}
+        Node::Expression(expression) => {
+            record_dependency(&expression.value, expression.span, report);
+        }
+        Node::If(if_node) => {
+            if if_node.condition.trim() == "false" {
+                report.dead_branches += 1;
+            }
+            record_dependency(&if_node.condition, if_node.span, report);
+            for child in &if_node.children {
+                analyze_static_node(child, report);
+            }
+        }
+        Node::For(for_node) => {
+            record_dependency(&for_node.iterable, for_node.span, report);
+            let mut child_report = StaticAnalysisReport {
+                dependencies: Vec::new(),
+                unused_bindings: Vec::new(),
+                dead_branches: 0,
+                unsupported_constructs: Vec::new(),
+            };
+            for child in &for_node.children {
+                analyze_static_node(child, &mut child_report);
+            }
+            let binding_used = child_report
+                .dependencies
+                .iter()
+                .any(|dep| dep.identifiers.iter().any(|id| id == &for_node.binding));
+            if !binding_used {
+                report.unused_bindings.push(for_node.binding.clone());
+            }
+            report.dependencies.extend(child_report.dependencies);
+            report.unused_bindings.extend(child_report.unused_bindings);
+            report.dead_branches += child_report.dead_branches;
+            report
+                .unsupported_constructs
+                .extend(child_report.unsupported_constructs);
+        }
+        Node::Component(component) => {
+            for attribute in &component.attributes {
+                match &attribute.kind {
+                    AttributeKind::Static(_) => {}
+                    AttributeKind::Dynamic(expr)
+                    | AttributeKind::Property(expr)
+                    | AttributeKind::Event(expr) => {
+                        record_dependency(expr, attribute.span, report);
+                    }
+                }
+            }
+            for child in &component.children {
+                analyze_static_node(child, report);
+            }
+        }
+    }
+}
+
+fn record_dependency(expression: &str, span: Span, report: &mut StaticAnalysisReport) {
+    let identifiers = extract_identifiers(expression);
+    report.dependencies.push(BindingDependency {
+        expression: expression.to_owned(),
+        identifiers,
+        span,
+    });
+}
+
+fn extract_identifiers(expression: &str) -> Vec<String> {
+    let mut identifiers = Vec::new();
+    let mut current = String::new();
+    let mut in_string: Option<char> = None;
+    let mut escaped = false;
+    let mut after_dot = false;
+
+    for ch in expression.chars() {
+        if let Some(quote) = in_string {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == quote {
+                in_string = None;
+            }
+            continue;
+        }
+        if ch == '"' || ch == '\'' {
+            flush_identifier(&mut current, after_dot, &mut identifiers);
+            after_dot = false;
+            in_string = Some(ch);
+            continue;
+        }
+        if ch.is_ascii_alphanumeric() || ch == '_' {
+            current.push(ch);
+        } else {
+            flush_identifier(&mut current, after_dot, &mut identifiers);
+            after_dot = ch == '.';
+        }
+    }
+    flush_identifier(&mut current, after_dot, &mut identifiers);
+    identifiers
+}
+
+fn flush_identifier(current: &mut String, after_dot: bool, identifiers: &mut Vec<String>) {
+    if current.is_empty() {
+        return;
+    }
+    let token = std::mem::take(current);
+    let starts_valid = token
+        .chars()
+        .next()
+        .is_some_and(|ch| ch.is_ascii_alphabetic() || ch == '_');
+    let is_keyword = matches!(
+        token.as_str(),
+        "true" | "false" | "if" | "else" | "for" | "in" | "let" | "move" | "mut" | "fn" | "return"
+    );
+    if starts_valid && !after_dot && !is_keyword && !identifiers.contains(&token) {
+        identifiers.push(token);
+    }
+}
+
+pub fn optimize_template(template: &Template) -> Template {
+    let mut optimized_nodes = Vec::new();
+    for node in &template.nodes {
+        optimize_node(node, &mut optimized_nodes);
+    }
+    Template {
+        nodes: optimized_nodes,
+    }
+}
+
+fn fold_literal_expression(expression: &str) -> Option<String> {
+    let trimmed = expression.trim();
+    if trimmed.len() >= 2 && trimmed.starts_with('"') && trimmed.ends_with('"') {
+        let inner = &trimmed[1..trimmed.len() - 1];
+        if !inner.contains('"') && !inner.contains('\\') {
+            return Some(inner.to_owned());
+        }
+    }
+    if matches!(trimmed, "true" | "false") || trimmed.parse::<i64>().is_ok() {
+        return Some(trimmed.to_owned());
+    }
+    None
+}
+
+fn optimize_node(node: &Node, out: &mut Vec<Node>) {
+    match node {
+        Node::Element(element) => {
+            let attributes = element
+                .attributes
+                .iter()
+                .map(|attr| {
+                    if let AttributeKind::Dynamic(expr) = &attr.kind
+                        && let Some(folded) = fold_literal_expression(expr)
+                    {
+                        return Attribute {
+                            name: attr.name.clone(),
+                            kind: AttributeKind::Static(folded),
+                            span: attr.span,
+                        };
+                    }
+                    attr.clone()
+                })
+                .collect();
+            let mut children = Vec::new();
+            for child in &element.children {
+                optimize_node(child, &mut children);
+            }
+            out.push(Node::Element(Element {
+                name: element.name.clone(),
+                attributes,
+                children,
+                span: element.span,
+            }));
+        }
+        Node::Expression(expr) => {
+            if let Some(folded) = fold_literal_expression(&expr.value) {
+                out.push(Node::Text(Text {
+                    value: folded,
+                    span: expr.span,
+                }));
+            } else {
+                out.push(node.clone());
+            }
+        }
+        Node::If(if_node) => match if_node.condition.trim() {
+            "false" => {}
+            "true" => {
+                for child in &if_node.children {
+                    optimize_node(child, out);
+                }
+            }
+            _ => {
+                let mut children = Vec::new();
+                for child in &if_node.children {
+                    optimize_node(child, &mut children);
+                }
+                out.push(Node::If(IfNode {
+                    condition: if_node.condition.clone(),
+                    children,
+                    span: if_node.span,
+                }));
+            }
+        },
+        Node::For(for_node) => {
+            let mut children = Vec::new();
+            for child in &for_node.children {
+                optimize_node(child, &mut children);
+            }
+            out.push(Node::For(ForNode {
+                binding: for_node.binding.clone(),
+                iterable: for_node.iterable.clone(),
+                children,
+                span: for_node.span,
+            }));
+        }
+        Node::Component(component) => {
+            let mut children = Vec::new();
+            for child in &component.children {
+                optimize_node(child, &mut children);
+            }
+            out.push(Node::Component(Component {
+                name: component.name.clone(),
+                attributes: component.attributes.clone(),
+                children,
+                span: component.span,
+            }));
+        }
+        Node::Text(_) => out.push(node.clone()),
+    }
+}
+
 pub fn analyze_optimizations(template: &Template) -> OptimizationReport {
     let mut static_subtrees = 0;
     let mut dynamic_nodes = 0;
@@ -1154,6 +1473,48 @@ fn collapse_whitespace(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn static_analysis_maps_dependencies_unused_bindings_and_unsafe_constructs() {
+        let template = parse(
+            r#"<main><a href="javascript:alert(1)">Bad</a><div prop:innerHTML={raw}>{count + 1}</div>{#if false}<p>Dead</p>{/if}{#for item in items}<span>Static</span>{/for}</main>"#,
+        )
+        .unwrap();
+        let report = analyze_template(&template);
+        assert!(
+            report
+                .dependencies
+                .iter()
+                .any(|dep| dep.expression == "count + 1" && dep.identifiers == vec!["count"])
+        );
+        assert_eq!(report.unused_bindings, vec!["item"]);
+        assert_eq!(report.dead_branches, 1);
+        assert_eq!(report.unsupported_constructs.len(), 2);
+    }
+
+    #[test]
+    fn optimize_template_folds_literals_and_eliminates_dead_if_branches() {
+        let template = parse(
+            r#"<main data-mode={"fast"}>{42}{#if false}<p>Removed</p>{/if}{#if true}<span>Kept</span>{/if}{#if dynamic}<p>{msg}</p>{/if}</main>"#,
+        )
+        .unwrap();
+        let optimized = optimize_template(&template);
+        let html = render_static_html(&optimized);
+        assert_eq!(html, r#"<main data-mode="fast">42<span>Kept</span></main>"#);
+        let instructions = generate_dom_instructions(&optimized);
+        assert!(instructions.iter().any(|ins| matches!(
+            ins,
+            DomInstruction::BindIf { condition, .. } if condition == "dynamic"
+        )));
+    }
+
+    #[test]
+    fn static_html_escapes_script_tags_in_text_and_folded_literals() {
+        let template = parse(r#"<p>{"<script>alert(1)</script>"}</p>"#).unwrap();
+        let optimized = optimize_template(&template);
+        let html = render_static_html(&optimized);
+        assert_eq!(html, "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>");
+    }
 
     #[test]
     fn optimization_report_counts_static_and_dynamic_regions() {

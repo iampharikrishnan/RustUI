@@ -8,7 +8,10 @@ publish = false
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen.workspace = true
 js-sys.workspace = true
-web-sys.workspace = true
+web-sys = { workspace = true, features = [
+    "CssStyleDeclaration",
+    "DomTokenList",
+] }
 
 [lib]
 name = "fastui_runtime"

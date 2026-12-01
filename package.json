@@ -13,6 +13,7 @@
     "test:performance": "playwright test tests/browser/performance.spec.js",
     "test:a11y": "playwright test tests/browser/accessibility.spec.js",
     "docs:check-links": "node scripts/check-doc-links.js",
+    "examples:check": "node scripts/check-examples.js",
     "test:pwa": "node scripts/pwa-browser-check.js",
     "license:audit": "cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json"
   },

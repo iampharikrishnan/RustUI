@@ -107,10 +107,10 @@ Maintain a browser/version matrix and validate:
 ### Static analysis
 - [x] Identify static nodes.
 - [x] Identify dynamic bindings.
-- [ ] Dependency mapping.
-- [ ] Unused code.
+- [x] Dependency mapping from supported expression text.
+- [x] Detect unused `{#for}` bindings and dead branches.
 - [x] Optional feature usage.
-- [ ] Unsupported constructs.
+- [x] Unsupported/unsafe construct diagnostics.
 - [x] Analysis correctness after transformation.
 
 ### Code generation
@@ -126,13 +126,13 @@ Maintain a browser/version matrix and validate:
 - [x] Generated output compiles.
 
 ### Optimization
-- [ ] Constant folding.
-- [ ] Dead-code elimination.
+- [x] Simple literal folding (string, boolean, integer).
+- [x] `{#if false}` elimination and `{#if true}` unwrapping.
 - [x] Static hoisting, if implemented.
 - [x] Specialization.
 - [x] Optimization doesn't change observable semantics.
 - [ ] Unused optional modules excluded.
-- [ ] Production and development output differences verified.
+- [x] Production and development diagnostics output differs as intended (`fastui inspect` in debug and release).
 
 ## 4. Reactive runtime tests
 
@@ -141,17 +141,17 @@ Maintain a browser/version matrix and validate:
 - [x] Multiple dependents.
 - [x] No update for unrelated binding.
 - [x] Multiple writes in same cycle.
-- [ ] Derived expression.
+- [x] Derived expression.
 - [x] Conditional dependency changes.
-- [ ] Repeated/list dependencies.
+- [x] Repeated/list dependencies.
 - [x] Disposal removes dependencies.
 - [x] No stale updates after disposal.
-- [ ] Error propagation.
+- [x] Error propagation through derived values/effects.
 - [x] Reentrancy behavior.
 - [x] Ordering guarantees.
 - [x] Scheduler behavior (if present).
 - [x] No duplicate updates where batching is promised.
-- [ ] Memory/lifecycle tests for repeated mount/unmount.
+- [x] Memory/lifecycle tests for repeated mount/unmount (subscription/effect-owner counts).
 
 ## 5. DOM tests
 
@@ -164,13 +164,13 @@ Maintain a browser/version matrix and validate:
 - [x] Event binding.
 - [x] Event removal.
 - [x] Conditional rendering.
-- [ ] List insertion.
-- [ ] List removal.
-- [ ] List reorder.
-- [ ] Stable identity behavior if supported.
+- [ ] List insertion through `KeyedListBinding` in a browser.
+- [ ] List removal through `KeyedListBinding` in a browser.
+- [ ] List reorder through `KeyedListBinding` in a browser.
+- [x] Keyed diff planning for insertion/removal/reorder is unit-tested; DOM node identity remains browser-unverified.
 - [x] Cleanup after component/region disposal.
 - [x] No unnecessary mutation for unrelated state.
-- [ ] No unsafe HTML injection by default.
+- [x] No unsafe HTML injection by default (static HTML escaping and unsafe `innerHTML`/`outerHTML` diagnostics).
 - [ ] Explicit unsafe escape hatch, if supported, is documented and tested.
 
 ## 6. Initial loading tests
@@ -179,20 +179,20 @@ Maintain a browser/version matrix and validate:
 - [x] WASM failure does not blank already-rendered static content.
 - [x] Bootstrap handles failure clearly.
 - [x] Bootstrap does not load optional modules.
-- [ ] Minimal application initialization path is measured.
-- [ ] Static content is not unnecessarily destroyed/recreated during activation.
+- [x] Minimal hello-world load through WASM activation is measured locally (not split into download/compile/init).
+- [x] Static `h1` node identity is preserved across activation.
 - [ ] Loading hints are appropriate and not excessive.
-- [ ] Application remains usable when supported progressive-enhancement behavior is available.
+- [x] Static content remains visible after WASM activation failure.
 
 ## 7. Browser API tests
 
-- [ ] Fetch success.
-- [ ] Fetch error.
-- [ ] Abort/cancellation where supported.
+- Browser smoke tests exercise native APIs; the wasm wrappers are compiled but are not yet driven by the generated hello-world app.
+- [x] Native Fetch success/error/abort behavior in Chromium.
+- [ ] Fetch success/error/abort through `fastui-browser` wasm wrappers.
 - [x] Storage success/failure.
 - [x] Timer lifecycle.
-- [ ] Observer lifecycle.
-- [ ] Event cleanup.
+- [x] Native Observer disconnect and native Event cleanup smoke checks.
+- [ ] Observer/Event cleanup through `fastui-browser` wrappers.
 - [x] API wrappers do not unnecessarily duplicate native behavior.
 
 ## 8. Router tests (optional module)
@@ -203,10 +203,10 @@ Maintain a browser/version matrix and validate:
 - [x] Navigation.
 - [x] Back/forward.
 - [x] URL query/hash.
-- [ ] Route cleanup.
-- [ ] Refresh at route.
+- [x] Native PopState listener cleanup smoke check.
+- [x] Refresh at a nested route preserves static shell/WASM activation.
 - [x] Lazy route loading if supported.
-- [ ] Failure/loading states.
+- [x] Lazy route pending/loaded/failed states (Rust unit tests).
 - [x] Router is excluded from builds without routing.
 
 ## 9. Worker tests (optional)
@@ -215,10 +215,10 @@ Maintain a browser/version matrix and validate:
 - [x] Message transfer.
 - [x] Error handling.
 - [x] Termination/cleanup.
-- [ ] Worker unavailable fallback if applicable.
+- [x] Caller-owned synchronous fallback when `Worker` is unavailable; the optional Worker crate does not provide automatic fallback.
 - [x] No worker startup on simple app.
-- [ ] Worker payload and overhead measured.
-- [ ] Worker does not block main UI.
+- [x] Worker startup and payload/compute overhead measured locally in Chromium.
+- [x] Worker does not block main UI (Chromium responsiveness smoke check).
 - [x] Worker API limitations documented.
 
 ## 10. PWA / Service Worker tests (optional)
@@ -226,22 +226,22 @@ Maintain a browser/version matrix and validate:
 - [x] PWA disabled: no SW artifacts or registration.
 - [x] PWA enabled: generated artifacts valid.
 - [x] SW registration is non-blocking.
-- [ ] First install lifecycle. *(Registration/ready implementation added; strict browser lifecycle pending)*
-- [ ] Cache installation. *(Generated cache policy exists; strict browser lifecycle pending)*
+- [x] First install lifecycle and active controller (Chromium).
+- [x] Cache installation and shell asset population (Chromium).
 - [x] Cache versioning.
 - [x] Old cache cleanup.
-- [ ] Offline app shell.
-- [ ] Offline asset behavior.
-- [ ] Network fallback.
-- [ ] Cache policy correctness.
-- [ ] Stale content policy documented.
-- [ ] Update lifecycle.
-- [ ] Failed install behavior.
-- [ ] Service Worker does not break direct network access or ordinary application behavior.
+- [x] Offline app shell.
+- [x] Offline cached asset behavior (shell and WASM).
+- [x] Offline navigation fallback.
+- [x] Network-first navigation and same-origin asset policy (generated-worker assertions plus browser lifecycle).
+- [x] Stale content policy documented.
+- [x] Update lifecycle and stale cache cleanup.
+- [ ] Failed cache installation behavior (blocked registration is tested; failed `cache.addAll` is not).
+- [x] Service Worker does not block online static rendering or WASM activation.
 - [ ] Push/background sync behavior only tested where supported and explicitly enabled.
 - [x] Secure-context and browser requirements documented.
 - [x] No cache-management engine is included in core runtime.
-- [ ] Controlled vs uncontrolled first load impact measured.
+- [x] Controlled vs uncontrolled first-load timing recorded locally (not a stable-runner result).
 
 ## 11. SSR/hydration tests (only if implemented)
 
@@ -258,14 +258,12 @@ Maintain a browser/version matrix and validate:
 
 ## 12. Accessibility tests
 
-- [x] Semantic HTML.
-- [x] Keyboard interaction.
-- [ ] Focus behavior.
-- [ ] Labels and form controls.
-- [ ] ARIA use only when appropriate.
-- [ ] Accessible event-driven updates.
-- [ ] Reduced motion and CSS considerations left to application patterns, with guidance.
-- [x] Automated accessibility checks in examples and demo apps.
+- [x] Semantic HTML smoke check.
+- [x] Keyboard interaction and focus behavior.
+- [x] Labels and form controls.
+- [x] ARIA live-region update smoke check.
+- [x] Reduced-motion preference check and CSS guidance.
+- [x] Automated Chromium accessibility smoke checks on semantic HTML, keyboard/focus, labels, and live regions.
 - [ ] Manual review of critical demo workflows.
 
 ## 13. Performance methodology

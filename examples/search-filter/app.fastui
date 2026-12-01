@@ -1,0 +1,10 @@
+<main>
+  <h1>FastUI Search and Filter</h1>
+  <label for="query">Filter items</label>
+  <input id="query" type="search" placeholder="Search frameworks..." on:input={on_filter} />
+  <ul id="results">
+    {#for item in filtered}
+      <li>{item}</li>
+    {/for}
+  </ul>
+</main>

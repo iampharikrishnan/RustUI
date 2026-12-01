@@ -108,7 +108,8 @@ Deliverables: direct DOM engine, compiler integration, browser tests, update ben
 - [x] Ensure ordering and consistency.
 - [x] Avoid broad task scheduling or background scheduling features.
 - [x] Test synchronous/asynchronous state changes and batching semantics.
-- [ ] Benchmark scheduler overhead versus direct updates. *(Stable browser timing pending)*
+- [x] Benchmark Rust batching versus direct effect updates. *(25 release samples per workload; `npm run benchmark`)*
+- [ ] Benchmark browser-side batching versus direct FastUI runtime updates. *(The current browser app does not execute the Rust runtime bindings.)*
 
 Deliverables: minimal scheduler if justified, deterministic tests, benchmarks.
 
@@ -148,7 +149,8 @@ Deliverables: production build, size report, optimization tests, benchmark artif
 - [x] Avoid creating custom networking/cache/storage engines.
 - [x] Ensure APIs are optional or tree-shakeable.
 - [x] Document errors and browser compatibility.
-- [x] Test API integration.
+- [x] Test native Fetch/error/abort, storage, timer, observer, and event behavior in Chromium.
+- [ ] Exercise the `fastui-browser` wasm wrappers directly in a generated browser application.
 
 Deliverables: optional browser bindings and examples.
 
@@ -161,7 +163,8 @@ Deliverables: optional browser bindings and examples.
 - [x] Implement optional lazy route boundaries if useful.
 - [x] Cooperate with browser history and restoration; do not replace browser mechanisms.
 - [x] Verify router is absent from applications that don't use it.
-- [x] Test navigation, back/forward, unknown routes, and failure cases.
+- [x] Test native History navigation/back/forward/refresh and route matching/lazy-route states.
+- [ ] Exercise the `fastui-router` wasm wrapper end-to-end in a generated application.
 
 Deliverables: optional router, router examples, browser tests.
 
@@ -172,8 +175,9 @@ Deliverables: optional router, router examples, browser tests.
 - [x] Implement a thin integration for explicitly offloaded computation.
 - [x] Avoid automatic worker creation or startup.
 - [x] Support messages/errors and transferable data where appropriate.
-- [x] Test worker lifecycle and failure handling.
-- [ ] Benchmark worker startup and workload break-even point. *(Browser timing pending)*
+- [x] Test native Worker lifecycle, error handling, responsiveness, and caller-owned unavailable fallback.
+- [ ] Exercise the `fastui-worker` wasm wrapper end-to-end in a generated application.
+- [x] Benchmark worker startup and workload break-even point. *(Chromium startup and four payload/compute workloads; see the Phase 15 report.)*
 - [x] Document when a Worker is not worthwhile.
 
 Deliverables: optional worker utilities only if justified, examples and tests.
@@ -190,7 +194,7 @@ Deliverables: optional worker utilities only if justified, examples and tests.
 - [x] Keep SW registration asynchronous and off the UI critical path.
 - [x] Support application-specific customization.
 - [x] Document browser limitations, secure-context requirements, lifecycle, and debugging.
-- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Artifact test passed; strict offline/controller lifecycle pending)*
+- [x] Test online, offline, update, stale cache, and failure scenarios. *(Chromium verifies first install/cache, offline shell and fallback, version update/stale-cache cleanup, and blocked `sw.js`.)*
 - [x] Verify no PWA artifact or overhead is included when disabled.
 
 Deliverables: optional PWA build tooling, generated artifacts, offline demo, tests and documentation.
@@ -223,22 +227,25 @@ Deliverables: optional DevTools/diagnostics.
 
 - [x] Add fixed benchmark workload names and payload reporting.
 - [x] Browser static HTML and WASM activation/failure tests.
-- [ ] Benchmark startup, payload, rendering, updates, memory, and navigation. *(Payload/scaffold measured; browser timing pending)*
-- [ ] Compare with Vanilla JS, Solid, Svelte, and selected Rust frameworks. *(Harness unavailable)*
+- [x] Measure local payload sizes, startup-to-WASM-activation, native DOM operations, JS heap snapshot, navigation, Rust scheduler updates, and Worker overhead. *(The DOM fixture is not a full compiled FastUI runtime app.)*
+- [x] Include Vanilla DOM baselines for list replacement/keyed reuse and main-thread/Worker execution.
+- [ ] Compare equivalent application workloads with Solid, Svelte, and selected Rust frameworks. *(Not installed locally.)*
 - [x] Use identical workloads where possible.
-- [ ] Include constrained hardware and representative browsers.
+- [ ] Include constrained hardware and representative browsers. *(Only local headless Chromium is measured.)*
 - [ ] Analyze regressions and optimize only evidence-based hotspots.
-- [x] Validate accessibility and browser compatibility.
+- [x] Run Chromium accessibility smoke checks.
+- [ ] Validate compatibility across representative browsers. *(Edge is installed but untested; Firefox/Safari are unavailable or unprobed.)*
 - [x] Publish limitations and methodology.
 
 Deliverables: benchmark report, compatibility matrix, regression thresholds.
 
 ## Phase 16 — Release readiness
 
-- [x] Complete docs plan.
+- [x] Deliver the required documentation pages, guides, reference, and runnable examples.
+- [ ] Complete the documentation review items still pending in `DEVELOPER_DOCS_PLAN.md`.
 - [x] Run available unit, compiler, build, lint and WASM checks.
 - [x] Run available integration and browser/PWA artifact checks.
-- [ ] Run performance timing and browser lifecycle checks. *(Stable runner unavailable)*
+- [x] Run local Chromium performance timing and browser lifecycle checks. *(Measurements are local and are not stable-runner or cross-device results.)*
 - [x] Audit dependencies and workspace package usage.
 - [x] Audit third-party licenses. *(cargo-license inventory generated)*
 - [x] Review API stability and breaking-change policy.

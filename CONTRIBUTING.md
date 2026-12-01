@@ -9,7 +9,7 @@ Prerequisites:
 
 - Rust stable and rustfmt/clippy
 - The `wasm32-unknown-unknown` Rust target
-- A modern Chromium-based or Firefox browser for browser tests
+- Google Chrome/Chromium for the currently configured browser tests; Edge is installed but untested
 - Node.js only for browser test tooling
 
 Setup:
@@ -37,3 +37,6 @@ Implementation changes should include:
 3. Documentation updates for public behavior.
 4. A dependency and complexity review.
 5. Reproducible measurements when payload or performance is affected.
+
+See the [architecture overview](docs/architecture.md) for the compiler/runtime boundaries and the
+accepted [architecture decisions](docs/architecture/decisions/).

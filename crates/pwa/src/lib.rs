@@ -137,16 +137,17 @@ self.addEventListener("fetch", event => {{
 
   if (event.request.mode === "navigate") {{
     event.respondWith(
-      caches.match(event.request).then(cached => {{
-        if (cached) return cached;
-        return fetch(event.request)
-          .then(response => {{
+      fetch(event.request)
+        .then(response => {{
+          if (response.ok) {{
             const copy = response.clone();
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-            return response;
-          }})
-          .catch(() => caches.match("{offline_fallback}"));
-      }})
+          }}
+          return response;
+        }})
+        .catch(() =>
+          caches.match(event.request).then(cached => cached || caches.match("{offline_fallback}"))
+        )
     );
     return;
   }}
@@ -199,6 +200,21 @@ mod tests {
         assert!(worker.contains("fastui-v1"));
         assert!(worker.contains("name.startsWith(\"fastui-\")"));
         assert!(worker.contains("caches.delete(name)"));
+    }
+
+    #[test]
+    fn service_worker_uses_network_first_navigation_with_offline_fallback() {
+        let worker = service_worker_js(
+            "fastui-v1",
+            &["/".to_owned(), "/index.html".to_owned()],
+            "/index.html",
+        );
+        let nav_index = worker.find("event.request.mode === \"navigate\"").unwrap();
+        let nav_block = &worker[nav_index..];
+        let fetch_pos = nav_block.find("fetch(event.request)").unwrap();
+        let catch_pos = nav_block.find(".catch(").unwrap();
+        assert!(fetch_pos < catch_pos);
+        assert!(nav_block[catch_pos..].contains("caches.match(\"/index.html\")"));
     }
 
     #[test]

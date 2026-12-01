@@ -48,15 +48,12 @@ serialize automatically and do not define a framework protocol.
 
 ## Break-even measurement
 
-No Worker startup or transfer benchmark has been run yet. Before enabling Worker guidance for an
-application, measure:
+Measured locally in Chromium `158.0.8127.88` (see [phase15-report.json](./benchmarks/phase15-report.json)):
 
-- Worker download/creation time
-- Worker script/WASM initialization
-- Message serialization cost
-- Transfer cost
-- Main-thread workload cost
-- Round-trip median/p95
-- Memory
+- **Worker spawn + initial round-trip:** `9.7 ms` median (`8.0 ms` min, `13.2 ms` p95).
+- **1 KB, 0 compute iterations:** Main thread `0.0 ms` p50 vs Worker `0.1 ms` p50 (plus startup).
+- **64 KB, 100k iterations:** Main thread `0.2 ms` p50 vs Worker clone `0.3 ms` / Transferable `0.2 ms` p50.
+- **512 KB, 2M iterations:** Main thread `1.0 ms` p50 (p95 `24.6 ms`) vs Worker clone `2.1 ms` p50 / Transferable `1.2 ms` p50.
+- **64 KB, 20M iterations:** Main thread `10.0 ms` p50 vs Worker Transferable `11.4 ms` p50 (offloads blocking compute from the UI thread).
 
-Workers are worthwhile only when measured workload savings exceed those costs.
+Workers are only worthwhile when offloaded CPU work exceeds ~10 ms or would visibly block main-thread input/rendering; use `post_with_transfer` for large buffers.

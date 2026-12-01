@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 16 — Release readiness (prototype complete)
+Phase 16 — Release readiness (prototype; local verification complete, release gaps remain)
 
 ## Completed work
 
@@ -84,70 +84,54 @@ Phase 16 — Release readiness (prototype complete)
 - Verified static HTML, successful WASM activation and WASM-failure fallback in Chromium.
 - Verified PWA manifest and registration script delivery in Chromium.
 - Installed cargo-license and generated a runtime dependency license inventory.
+- Fixed PWA registration secure-context/update reload behavior, Service Worker navigation fallback,
+  and dev-server query-string/static-asset handling.
+- Added compiler dependency/unsafe-construct analysis, literal folding and dead conditional
+  elimination tests; added derived, repeated-dependency, error, leak, and keyed-diff runtime tests.
+- Added a direct dev-server regression test for query stripping, missing asset 404s, and SPA route
+  fallback.
+- Added full Chromium PWA install/cache/offline/update/failure coverage and a caller-owned Worker
+  fallback smoke test.
+- Added installation, tutorial, API reference, guides, performance, compatibility, troubleshooting,
+  and docs landing pages; validated all 11 example builds.
+- Added local Rust/Chromium benchmark measurements and refreshed the JSON/Markdown report with
+  actual environment metadata and explicit limitations.
 
 ## Remaining tasks
 
-Phase 6:
+- **Phase 5/9/10/11 browser integration:** generated applications do not yet execute the wasm
+  runtime/browser/router/Worker wrappers. Native Chromium API smoke tests pass, but Rust wrapper
+  integration does not. Class/style updates and keyed DOM identity are not browser-verified.
+- **Phase 6:** Rust batching vs direct effect benchmarks are measured; browser batching against the
+  actual FastUI runtime remains blocked on generated-runtime integration.
+- **Phase 12:** Chromium install/cache/offline/update/stale-cache/blocked-registration lifecycle
+  passes. Failed `cache.addAll` install behavior remains untested.
+- **Phase 13:** SSR/hydration and mismatch recovery remain intentionally deferred per ADR 0006.
+- **Phase 15:** local Chromium and Rust timings are recorded. Stable-runner, constrained-device,
+  cross-browser, full application rendering, and external framework comparisons remain pending.
+- **Phase 16/docs:** screenshot/demo review and beginner-clarity review remain unchecked. Third-party
+  license legal review is also pending.
 
-- Minimal explicit batching is complete.
-- No asynchronous/task scheduler or timer infrastructure was introduced.
-- Browser timing benchmarks remain pending a stable browser benchmark runner.
+## Latest verification (2026-12-01)
 
-Phase 7:
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | Passed. |
+| `cargo test --workspace` | Passed: 64 unit/fixture tests, including the new dev-server query/404 regression test. |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Passed. |
+| `cargo check --workspace --target wasm32-unknown-unknown` | Passed. |
+| `cargo build --workspace --release` | Passed. |
+| `cargo run -- inspect examples/counter/app.fastui` and release equivalent | Passed; debug prints warnings/DOM instructions, release prints only that inspection is development-only. |
+| All 8 Chromium Playwright specs | Passed sequentially: 10 test cases, including static-node identity, API/router/Worker/accessibility smoke tests, and PWA lifecycle. |
+| `npm run test:pwa` | Passed: install/cache/offline shell/assets/fallback/update/stale-cache/blocked-script journey, including the hardened runner. |
+| `npm run benchmark` | Passed; generated real local Rust/Chromium distributions in `docs/benchmarks/phase15-report.json`. |
+| `npm run examples:check` | Passed: all 11 examples parsed and built. |
+| `npm run docs:check-links` | Passed: all local links in 44 Markdown files resolve. |
 
-- Component composition API and lifecycle are complete.
+## Historical tests and commands (prior phases)
 
-Phase 8:
-
-- Production build and size reporting are complete.
-
-Phase 9:
-
-- Browser API crate implementation is complete.
-- Real browser success/failure behavior remains pending browser automation tooling.
-
-Phase 10:
-
-- Pure route matching and native History integration are implemented.
-- Real browser navigation/back/forward behavior remains pending browser automation tooling.
-
-Phase 11:
-
-- Worker integration is implemented.
-- Browser Worker execution and startup/transfer break-even benchmarks remain pending browser tooling.
-
-Phase 12:
-
-- PWA artifact generation and disabled-build cleanup are complete.
-- Real offline/install/update lifecycle tests remain pending browser automation.
-
-Phase 13:
-
-- SSR/hydration assessment and architecture decision are complete.
-- Full SSR and mismatch recovery are deferred because no server contract or target workload
-  currently proves the complexity is necessary.
-
-Phase 14:
-
-- Compiler/development diagnostics and trace hooks are complete.
-- Production-only diagnostic exclusion is verified through cfg-gated APIs and release build.
-
-Phase 15:
-
-- Deterministic payload reporting is complete.
-- Browser timing, DOM mutation, memory, cross-browser, accessibility and framework comparisons
-  remain pending browser automation and stable hardware.
-
-Phase 16:
-
-- Available release readiness checks are complete.
-- Chromium browser coverage now includes static/WASM activation/fallback, PWA artifact delivery,
-  native forms, Storage/Timer APIs, History navigation and explicit Worker messaging.
-- Browser lifecycle, stable timing, framework comparison and accessibility evidence remain pending.
-- Third-party licenses are inventoried; legal notice review remains pending.
-- The release is a prototype, not a stable release candidate.
-
-## Tests and commands executed
+The entries below record earlier phase results. Their pending/failed statements are historical and
+are superseded by the latest verification table above where the same check was rerun.
 
 | Command | Result |
 |---|---|
@@ -273,44 +257,29 @@ Phase 16:
 
 ## Test results
 
-- The Phase 0 and Phase 1 verification commands passed except the browser automation probe, which was inconclusive.
-- The WASM target installation and WASM workspace check passed.
+- Latest complete validation is captured in the 2026-12-01 verification table above.
+- Rust unit/compiler/fixture suites, sequential Chromium suites, all 11 example builds, local
+  benchmark generation, and Markdown link validation passed in this work period.
+- The runtime wasm bindings compile, but generated browser applications do not yet exercise the
+  wasm runtime/browser/router/Worker wrappers end-to-end.
+- Performance results are local distributions, not stable-runner thresholds or framework claims.
 
 ## Known issues
 
-- Playwright is installed and Chromium browser suites pass; Firefox/Safari and deeper lifecycle
-  journeys remain unverified.
-- The Playwright and wasm-pack paths were not implemented because they are not required for the minimal skeleton.
-- No baseline performance numbers exist.
-- The observed hello-world artifact sizes are 436 bytes WASM, 658 bytes JS, and 385 bytes HTML. These are build artifacts, not targets or gzip/Brotli measurements.
-- `wasm-bindgen-cli --locked` installation was blocked by missing MSVC `link.exe`; the skeleton intentionally avoids wasm-bindgen as a core dependency.
-- Parser expressions are stored as opaque Rust-like text; expression validation and code generation belong to later phases.
-- No runtime DOM binding or activation exists yet.
-- Static renderer intentionally omits dynamic expressions, properties, events, conditionals, loops,
-  and component wrappers. Activation/hydration binding occurs in later phases.
-- Runtime is synchronous and single-threaded; batching is deferred to Phase 6.
-- Browser-only direct DOM code compiles for WASM, but real browser DOM behavior has not been
-  executed because Playwright/browser automation tooling is absent.
-- No scheduler timing benchmark was run; this is an observable behavior implementation,
-  not a performance claim.
-- Component browser mounting is represented by compiler instructions and lifecycle handles,
-  but real browser component journeys still await browser automation tooling.
-- The measured 96-byte WASM is a minimal hello-world artifact; it is not a framework runtime
-  payload or a performance target and does not represent a compiled FastUI application.
-- Browser success/failure behavior has not been exercised in a real browser for the optional
-  `fastui-browser` crate; WASM compilation and linting have passed.
-- Router browser behavior has not been exercised in a real browser; native integration is compiled
-  but navigation/back/forward journeys remain pending browser automation.
-- Worker browser behavior and startup/transfer break-even measurements have not been run.
-- PWA artifact delivery is browser-tested; controller activation, install/offline/update/stale-cache
-  lifecycle journeys remain unexecuted. Strict controller readiness tests currently fail and are not marked passing.
-- Full SSR/hydration is not implemented or browser-tested.
-- SSR mismatch handling is deferred until a server-first workload and activation contract exist.
-- Phase 15 browser timing, DOM mutation, memory, accessibility, compatibility and framework
-  comparisons are not claimed or fabricated.
-- Third-party license inventory was generated with cargo-license; legal notice/license review
-  remains required before distribution.
-- Real Worker/router lifecycle journeys, accessibility and stable timing benchmarks remain unexecuted.
+- `.fastui` expressions remain opaque text; Rust expression validation/type-checking is not
+  implemented.
+- The direct DOM helpers and compiler instructions are not yet integrated into generated apps as a
+  complete reactive runtime.
+- Browser class/style bindings, keyed list DOM identity, and wasm browser/router/Worker wrappers are
+  not browser-verified. Existing API/router/Worker checks mostly exercise native browser APIs.
+- PWA first install/cache/offline/update/stale-cache and blocked-registration journeys pass in
+  Chromium; failure during `cache.addAll` remains untested.
+- Only Chromium 158.0.8127.88 was exercised. Edge is installed but untested; Firefox was not found
+  and Safari was not probed.
+- The benchmark report is one local Windows/Chromium run with small synthetic workloads. It does not
+  include stable hardware, a complete compiled application, or external framework comparisons.
+- SSR/hydration and mismatch handling remain intentionally deferred.
+- Third-party license inventory exists; legal notice review remains required before distribution.
 
 ## Architecture decisions
 
@@ -318,12 +287,14 @@ See `docs/architecture/decisions/`:
 
 - 0001: Rust and wasm32 browser compilation.
 - 0002: Direct DOM through thin wasm-bindgen/web-sys bindings.
-- 0003: Compiler syntax remains undecided; Rust-oriented `view!` is the proposed Phase 2 direction.
+- 0003: Rust-oriented `.fastui` markup and `view!`-inspired syntax direction.
 - 0004: Cargo plus a small FastUI CLI/build layer; defer Trunk and wasm-bindgen-cli dependencies.
-- 0005: Cargo tests, wasm-bindgen-test, and Playwright for the browser integration harness.
+- 0005: Cargo tests plus Playwright in CI/local workflows; wasm-bindgen browser-test runner remains
+  unavailable, so current browser tests do not invoke the Rust wasm wrappers.
 
-Key constraint: Phase 5 provides direct DOM helpers and compiler instructions, but browser
-behavior and stable keyed-list updates require later browser verification.
+Key constraint: compiler instructions and direct DOM helpers exist, but generated apps do not yet
+execute the full Rust reactive runtime. Browser validation must distinguish native API smoke tests
+from actual wrapper integration.
 
 Phase 13 decision: use static HTML plus browser activation by default; keep full SSR/hydration
 optional and defer it until measurable requirements justify server/client state complexity.
@@ -331,13 +302,16 @@ optional and defer it until measurable requirements justify server/client state 
 Phase 14 decision: development warnings and tracing are cfg-gated by `debug_assertions`;
 production builds compile the core path without trace/warning APIs.
 
-Phase 15 decision: publish deterministic payloads and workload names now; do not invent browser,
-device or framework comparison results.
+Phase 15 decision: publish local Rust/Chromium measurements with sample counts and limitations;
+defer cross-device/browser and external framework comparisons until those environments are
+available.
 
-Phase 16 decision: release only as an explicitly labeled prototype. Browser integration now has
-initial Chromium coverage, license inventory exists, and stable performance evidence remains a
-prerequisite for a future stable release.
+Phase 16 decision: keep this explicitly labeled as a prototype. Chromium PWA lifecycle coverage
+and local benchmark measurements now exist, but runtime wrapper integration, cross-browser and
+stable performance evidence, documentation review, and license legal review remain open.
 
 ## Next task
 
-Release preparation complete for available local checks.
+Integrate the wasm DOM/reactivity bindings into a generated browser example, then add browser tests
+for class/style updates, keyed-node identity, and the optional browser/router/Worker wrappers.
+Re-run measurements on a stable runner before making performance claims.

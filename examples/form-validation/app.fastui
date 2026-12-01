@@ -1,0 +1,11 @@
+<main>
+  <h1>FastUI Form Validation</h1>
+  <form id="signup-form" on:submit={handle_submit}>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required="true" />
+    <label for="age">Age</label>
+    <input id="age" name="age" type="number" min="18" max="120" required="true" />
+    <button type="submit">Register</button>
+  </form>
+  <p id="form-status" aria-live="polite">Fill out the form above.</p>
+</main>

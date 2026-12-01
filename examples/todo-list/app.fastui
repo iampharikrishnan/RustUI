@@ -1,0 +1,13 @@
+<main>
+  <h1>FastUI Todo List</h1>
+  <form id="todo-form" on:submit={add_todo}>
+    <label for="todo-input">New task</label>
+    <input id="todo-input" type="text" required="true" />
+    <button type="submit">Add</button>
+  </form>
+  <ul id="todo-items">
+    {#for item in items}
+      <li>{item.title}</li>
+    {/for}
+  </ul>
+</main>
