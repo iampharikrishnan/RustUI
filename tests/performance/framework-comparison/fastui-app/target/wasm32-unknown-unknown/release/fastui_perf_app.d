@@ -1,0 +1,1 @@
+F:\wasmFramework\tests\performance\framework-comparison\fastui-app\target\wasm32-unknown-unknown\release\fastui_perf_app.wasm: F:\wasmFramework\crates\runtime\src\lib.rs F:\wasmFramework\tests\performance\framework-comparison\fastui-app\src\lib.rs

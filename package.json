@@ -20,7 +20,8 @@
     "benchmark:runtime": "node scripts/benchmark-runtime.js",
     "test:wasm-runtime": "node scripts/build-wasm-app.js && playwright test tests/browser/wasm-runtime.spec.js",
     "screenshots": "node scripts/screenshots.js",
-    "test:cross-browser": "node scripts/test-cross-browser.js"
+    "test:cross-browser": "node scripts/test-cross-browser.js",
+    "perf:compare": "node scripts/perf-compare.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"

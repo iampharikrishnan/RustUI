@@ -18,12 +18,18 @@ comparison claims.
 
 ## Findings
 
-1. **Batching reduces work, as designed.** `batch(...)` collapses N writes into one effect re-run
-   (Rust scheduler `effectRuns` 1001 -> 1; generated-app browser measurement `effectRuns` N -> 1).
-   Ordering is first-invalidation order; no duplicate updates within a cycle.
+1. **Batching reduces work only in specific shapes — not universally.** For N writes to one signal
+   read by one effect in a cycle, `batch(...)` collapses redundant re-runs (Rust `bench_scheduler`
+   `direct1000Updates1Effect` effectRuns=1001 vs `batched1000Updates1Effect`=2 incl. initial, and
+   lower p50; generated-app browser measurement `effectRuns` N -> 1, lower wall time). Ordering is
+   first-invalidation order; no duplicate updates within a cycle. **But** `direct1000Signals1000Effects`
+   vs `batched1000Signals1000Effects` show effectRuns=2000 in both and batching was slightly slower
+   in this local run: batching cannot reduce total effect work when every signal triggers disjoint
+   effects. No universal "batching is always faster" claim is made.
 2. **No evidence-based regression found** in this single local run. We did **not** optimize any
    hotspot: there is no stable-runner baseline to show a regression, and no hotspot exceeds noise
-   on this hardware.
+   on this hardware. (`batched1000Signals1000Effects` being slightly slower is within noise on this
+   hardware but is recorded, not hidden.)
 3. **Worker is not always worthwhile.** Break-even scenarios are recorded; small payloads + no
    compute do not justify a worker. (Matches `docs/workers.md`.)
 4. **Keyed reorder reuses nodes.** Keyed list reorder is cheaper than full replacement in the local
@@ -39,3 +45,4 @@ diffing + batching already avoid redundant DOM work. Further optimization requir
 - Local Windows x64 headless Chromium (+ Microsoft Edge smoke); not constrained hardware.
 - No stable CI runner; timings are distributions, not gates.
 - No external framework (Solid/Svelte/Leptos) comparison in this environment.
+

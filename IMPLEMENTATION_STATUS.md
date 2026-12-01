@@ -343,11 +343,25 @@ Phase 16 decision: keep this explicitly labeled as a prototype. Chromium PWA lif
 and local benchmark measurements now exist, but runtime wrapper integration, cross-browser and
 stable performance evidence, documentation review, and license legal review remain open.
 
+
+## Framework-comparison performance test (separate sub-folder)
+
+`tests/performance/framework-comparison/` compares an app made with **FastUI (wasm)** vs a **normal
+web app with plain JS** (no framework), equivalent workloads, `npm run perf:compare`
+(`scripts/perf-compare.js`). Output `tests/performance/framework-comparison/perf-report.json` +
+`perf-report.md`. **Local single-run; no superiority claim.** Recorded: FastUI app larger payload +
+slower startup (WASM); update latency ~comparable; equal DOM mutations; not vs Solid/Svelte/Leptos.
+
+## Critical-workflow review
+
+`docs/reviews/critical-workflows-review.md`: documented + automated review of critical demo
+workflows; `TEST_PLAN.md` manual human review remains open.
 ## Next task
 
 Integrate the wasm DOM/reactivity bindings into a generated browser example, then add browser tests
 for class/style updates, keyed-node identity, and the optional browser/router/Worker wrappers.
 Re-run measurements on a stable runner before making performance claims.
+
 
 
 

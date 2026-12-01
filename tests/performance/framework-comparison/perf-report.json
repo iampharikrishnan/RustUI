@@ -1,0 +1,185 @@
+{
+  "status": "measured-local-chromium-fastui-vs-vanilla-js",
+  "measuredAt": "2026-12-01T18:42:34.979Z",
+  "platform": {
+    "os": "win32 10.0.26300",
+    "node": "v24.12.0",
+    "cpuModel": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "samples": 15
+  },
+  "note": "Equivalent workloads; NOT a claim of superiority. FastUI pays one-time WASM download+init. Local single run.",
+  "apps": {
+    "fastui": "tests\\performance\\framework-comparison\\fastui-app\\dist",
+    "vanilla-js": "tests\\performance\\framework-comparison\\vanilla-js\\dist"
+  },
+  "results": {
+    "fastui": {
+      "payload": {
+        "total": 123749,
+        "files": {
+          "app.js": 389,
+          "index.html": 193,
+          "pkg/fastui_perf_app.d.ts": 1997,
+          "pkg/fastui_perf_app.js": 14904,
+          "pkg/fastui_perf_app_bg.wasm": 105488,
+          "pkg/fastui_perf_app_bg.wasm.d.ts": 778
+        }
+      },
+      "startupMs": {
+        "samples": 15,
+        "min": 47,
+        "p50": 57,
+        "p95": 88,
+        "max": 157
+      },
+      "workloads": {
+        "counterSet": {
+          "ms": {
+            "samples": 15,
+            "min": 0,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.2
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        },
+        "labelUpdate": {
+          "ms": {
+            "samples": 15,
+            "min": 0,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.5
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        },
+        "listReverse": {
+          "ms": {
+            "samples": 15,
+            "min": 0.3,
+            "p50": 0.5,
+            "p95": 1.3,
+            "max": 2.2
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 198,
+            "p50": 198,
+            "p95": 198,
+            "max": 198
+          }
+        },
+        "listInsert": {
+          "ms": {
+            "samples": 15,
+            "min": 0.1,
+            "p50": 0.3,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    "vanilla-js": {
+      "payload": {
+        "total": 1700,
+        "files": {
+          "app.js": 1503,
+          "index.html": 197
+        }
+      },
+      "startupMs": {
+        "samples": 15,
+        "min": 39,
+        "p50": 46,
+        "p95": 51,
+        "max": 70
+      },
+      "workloads": {
+        "counterSet": {
+          "ms": {
+            "samples": 15,
+            "min": 0,
+            "p50": 0.1,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        },
+        "labelUpdate": {
+          "ms": {
+            "samples": 15,
+            "min": 0,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.3
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        },
+        "listReverse": {
+          "ms": {
+            "samples": 15,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.3
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 198,
+            "p50": 198,
+            "p95": 198,
+            "max": 198
+          }
+        },
+        "listInsert": {
+          "ms": {
+            "samples": 15,
+            "min": 0,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.2
+          },
+          "mutationCount": {
+            "samples": 15,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          }
+        }
+      }
+    }
+  }
+}
