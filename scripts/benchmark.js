@@ -30,8 +30,20 @@ const fixedDomWorkload = {
   duplicatedWritesPerUpdate: 0,
 };
 
+const workloadFixtures = {
+  counter: { operations: 1000, stateWrites: 1000, bindings: 1 },
+  conditionalRegion: { operations: 1000, transitions: 1000, nodes: 2 },
+  largeListInitialRender: { operations: 1, rows: 10000 },
+  listInsertRemoveReorder: { operations: 300, insertions: 100, removals: 100, reorders: 100 },
+  manyIndependentSignals: { operations: 10000, signals: 1000 },
+  frequentUpdates: { operations: 10000, writesPerOperation: 1 },
+  navigation: { operations: 1000, pushStateCalls: 1000 },
+  workerWithAndWithoutOffloading: { operations: 100, payloadBytes: 65536 },
+  pwaFirstAndRepeatLoad: { operations: 2, warm: false, repeatWarm: true },
+};
+
 const report = {
-  status: "scaffold-only",
+  status: "fixture-complete-payload-measured",
   measuredAt: new Date().toISOString(),
   platform: {
     os: `${process.platform} ${os.release()}`,
@@ -47,6 +59,7 @@ const report = {
   },
   workloads,
   fixture: fixedDomWorkload,
+  workloadFixtures,
   artifacts: {},
   measurements: {
     browserTiming: "not-measured",

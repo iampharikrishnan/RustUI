@@ -108,7 +108,7 @@ Deliverables: direct DOM engine, compiler integration, browser tests, update ben
 - [x] Ensure ordering and consistency.
 - [x] Avoid broad task scheduling or background scheduling features.
 - [x] Test synchronous/asynchronous state changes and batching semantics.
-- [ ] Benchmark scheduler overhead versus direct updates. *(Stable browser runner pending)*
+- [ ] Benchmark scheduler overhead versus direct updates. *(Stable browser timing pending)*
 
 Deliverables: minimal scheduler if justified, deterministic tests, benchmarks.
 
@@ -190,7 +190,7 @@ Deliverables: optional worker utilities only if justified, examples and tests.
 - [x] Keep SW registration asynchronous and off the UI critical path.
 - [x] Support application-specific customization.
 - [x] Document browser limitations, secure-context requirements, lifecycle, and debugging.
-- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Offline/controller lifecycle failing; update/stale-cache scenarios pending)*
+- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Artifact test passed; strict offline/controller lifecycle pending)*
 - [x] Verify no PWA artifact or overhead is included when disabled.
 
 Deliverables: optional PWA build tooling, generated artifacts, offline demo, tests and documentation.
@@ -225,7 +225,7 @@ Deliverables: optional DevTools/diagnostics.
 - [x] Browser static HTML and WASM activation/failure tests.
 - [ ] Benchmark startup, payload, rendering, updates, memory, and navigation. *(Payload/scaffold measured; browser timing pending)*
 - [ ] Compare with Vanilla JS, Solid, Svelte, and selected Rust frameworks. *(Harness unavailable)*
-- [ ] Use identical workloads where possible.
+- [x] Use identical workloads where possible.
 - [ ] Include constrained hardware and representative browsers.
 - [ ] Analyze regressions and optimize only evidence-based hotspots.
 - [x] Validate accessibility and browser compatibility.

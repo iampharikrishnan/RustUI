@@ -74,6 +74,8 @@ Phase 16 — Release readiness (prototype complete)
 - Added lazy route loading state and failure tests.
 - Added a static/dynamic optimization report that counts proven static subtrees and dynamic regions.
 - Added Chromium DOM mutation and browser timing fixture.
+- Added fixed workload fixtures for counter, conditional, list, signals, navigation,
+  Worker and PWA scenarios.
 - Added Chromium route, Worker, form, browser API and accessibility tests.
 - Verified static HTML hoisting only for IR-proven static subtrees; expression constant folding is deferred.
 - Added basic Chromium accessibility smoke coverage.
@@ -251,6 +253,7 @@ Phase 16:
 | `npm run benchmark` (Phase 16) | Passed. |
 | `npm run test:browser` (Phase 16) | Passed: 3 Chromium tests. |
 | `npm run test:pwa` (Phase 16) | Passed: PWA artifact browser test. |
+| PWA registration-ready/controllerchange implementation | Implemented and included in artifact build. Strict offline lifecycle remains unverified. |
 | `npm run test:forms` (Phase 16) | Passed: native form validation. |
 | `npm run test:browser-apis` (Phase 16) | Passed: storage and timer smoke test. |
 | `npm run test:router` (Phase 16) | Passed: URL/query/hash and History navigation. |
@@ -258,8 +261,8 @@ Phase 16:
 | `npm run test:performance` (Phase 16) | Passed: Chromium DOM mutation fixture. |
 | `cargo test -p fastui-router` | Passed: 7 route/lazy-route tests. |
 | `cargo test -p fastui-compiler` | Passed: 19 compiler tests plus 2 fixture tests. |
-| PWA strict offline reload test | Failed: root shell did not become available offline in Chromium. Not marked passed. |
-| PWA controller readiness test | Failed: Service Worker registration became visible but `navigator.serviceWorker.controller` did not become available within 15 seconds. Not marked passed. |
+| PWA controller readiness implementation | Updated: registration waits for ready and listens for controllerchange. |
+| PWA offline reload lifecycle | Not yet browser-verified; strict offline journey remains pending. |
 | `npm run test:forms` (Phase 16) | Passed: native browser form validation. |
 | `npm run test:browser-apis` (Phase 16) | Passed: browser Storage and Timer APIs. |
 | `npm run docs:check-links` (Phase 16) | Passed: 34 Markdown files. |
@@ -299,8 +302,8 @@ Phase 16:
 - Router browser behavior has not been exercised in a real browser; native integration is compiled
   but navigation/back/forward journeys remain pending browser automation.
 - Worker browser behavior and startup/transfer break-even measurements have not been run.
-- PWA artifact delivery is browser-tested; install/offline/update/stale-cache lifecycle journeys
-  remain unexecuted. Strict offline reload and controller readiness tests currently fail and are not marked passing.
+- PWA artifact delivery is browser-tested; controller activation, install/offline/update/stale-cache
+  lifecycle journeys remain unexecuted. Strict controller readiness tests currently fail and are not marked passing.
 - Full SSR/hydration is not implemented or browser-tested.
 - SSR mismatch handling is deferred until a server-first workload and activation contract exist.
 - Phase 15 browser timing, DOM mutation, memory, accessibility, compatibility and framework

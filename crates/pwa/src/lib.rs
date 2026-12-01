@@ -115,8 +115,11 @@ pub fn service_worker_js(cache_name: &str, assets: &[String], offline_fallback: 
 const APP_ASSETS = [{assets}];
 
 self.addEventListener("install", event => {{
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_ASSETS)));
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_ASSETS))
+      .then(() => self.skipWaiting())
+  );
 }});
 
 self.addEventListener("activate", event => {{
@@ -134,13 +137,16 @@ self.addEventListener("fetch", event => {{
 
   if (event.request.mode === "navigate") {{
     event.respondWith(
-      fetch(event.request)
-        .then(response => {{
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          return response;
-        }})
-        .catch(() => caches.match("{offline_fallback}").then(response => response || caches.match("/").then(root => root || caches.match("/index.html"))))
+      caches.match(event.request).then(cached => {{
+        if (cached) return cached;
+        return fetch(event.request)
+          .then(response => {{
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+            return response;
+          }})
+          .catch(() => caches.match("{offline_fallback}"));
+      }})
     );
     return;
   }}

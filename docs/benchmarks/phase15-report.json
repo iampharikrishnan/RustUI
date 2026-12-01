@@ -1,6 +1,6 @@
 {
-  "status": "scaffold-only",
-  "measuredAt": "2026-12-01T13:05:54.268Z",
+  "status": "fixture-complete-payload-measured",
+  "measuredAt": "2026-12-01T14:27:27.425Z",
   "platform": {
     "os": "win32 10.0.26300",
     "node": "v24.12.0"
@@ -28,6 +28,56 @@
     "pwa-first-repeat-load",
     "worker-without-offloading"
   ],
+  "fixture": {
+    "name": "counter",
+    "initialValue": 0,
+    "updates": 1000,
+    "changedBindingsPerUpdate": 1,
+    "duplicatedWritesPerUpdate": 0
+  },
+  "workloadFixtures": {
+    "counter": {
+      "operations": 1000,
+      "stateWrites": 1000,
+      "bindings": 1
+    },
+    "conditionalRegion": {
+      "operations": 1000,
+      "transitions": 1000,
+      "nodes": 2
+    },
+    "largeListInitialRender": {
+      "operations": 1,
+      "rows": 10000
+    },
+    "listInsertRemoveReorder": {
+      "operations": 300,
+      "insertions": 100,
+      "removals": 100,
+      "reorders": 100
+    },
+    "manyIndependentSignals": {
+      "operations": 10000,
+      "signals": 1000
+    },
+    "frequentUpdates": {
+      "operations": 10000,
+      "writesPerOperation": 1
+    },
+    "navigation": {
+      "operations": 1000,
+      "pushStateCalls": 1000
+    },
+    "workerWithAndWithoutOffloading": {
+      "operations": 100,
+      "payloadBytes": 65536
+    },
+    "pwaFirstAndRepeatLoad": {
+      "operations": 2,
+      "warm": false,
+      "repeatWarm": true
+    }
+  },
   "artifacts": {
     "index.html": {
       "raw": 385,
@@ -50,7 +100,7 @@
     "startupTiming": "not-measured",
     "updateTiming": "not-measured",
     "memory": "not-measured",
-    "domMutationCount": "not-measured"
+    "domMutationCount": "fixture-defined:1000-appends-and-removes"
   },
   "limitations": [
     "No browser automation or Playwright harness is installed.",

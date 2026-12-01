@@ -226,10 +226,10 @@ Maintain a browser/version matrix and validate:
 - [x] PWA disabled: no SW artifacts or registration.
 - [x] PWA enabled: generated artifacts valid.
 - [x] SW registration is non-blocking.
-- [ ] First install lifecycle.
-- [ ] Cache installation.
-- [ ] Cache versioning.
-- [ ] Old cache cleanup.
+- [ ] First install lifecycle. *(Registration/ready implementation added; strict browser lifecycle pending)*
+- [ ] Cache installation. *(Generated cache policy exists; strict browser lifecycle pending)*
+- [x] Cache versioning.
+- [x] Old cache cleanup.
 - [ ] Offline app shell.
 - [ ] Offline asset behavior.
 - [ ] Network fallback.

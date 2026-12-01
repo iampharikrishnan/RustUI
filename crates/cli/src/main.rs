@@ -360,9 +360,17 @@ fn generate_pwa_artifacts(root: &Path, dist: &Path) -> Result<(), String> {
     let registration = r#"window.addEventListener("load", () => {
   if (!("serviceWorker" in navigator)) return;
   if (location.protocol !== "https:" && location.hostname !== "localhost") return;
-  navigator.serviceWorker.register("./sw.js").catch(error => {
-    console.error("FastUI Service Worker registration failed:", error);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
   });
+  navigator.serviceWorker.register("./sw.js")
+    .then(registration => navigator.serviceWorker.ready)
+    .catch(error => {
+      console.error("FastUI Service Worker registration failed:", error);
+    });
 });
 "#;
     fs::write(dist.join("pwa.js"), registration)
