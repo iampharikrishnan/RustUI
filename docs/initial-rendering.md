@@ -33,3 +33,10 @@ The prototype activation strategy is progressive enhancement:
 
 Activation must not replace or rebuild static nodes. DOM reconciliation and hydration binding
 activation are implemented in later phases.
+
+## Resource hints
+
+The prototype adds no automatic `preload`, `modulepreload`, or `dns-prefetch` hints. The browser
+should use ordinary script/module loading unless a measured workload proves a hint improves first
+interactive behavior. Excessive resource hints can duplicate downloads or compete with the browser
+critical path.

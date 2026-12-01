@@ -7,6 +7,12 @@
     "benchmark": "node scripts/benchmark.js",
     "test:browser": "playwright test tests/browser/hello-world.spec.js",
     "test:forms": "playwright test tests/browser/forms.spec.js",
+    "test:browser-apis": "playwright test tests/browser/browser-apis.spec.js",
+    "test:router": "playwright test tests/browser/router.spec.js",
+    "test:worker": "playwright test tests/browser/worker.spec.js",
+    "test:performance": "playwright test tests/browser/performance.spec.js",
+    "test:a11y": "playwright test tests/browser/accessibility.spec.js",
+    "docs:check-links": "node scripts/check-doc-links.js",
     "test:pwa": "node scripts/pwa-browser-check.js",
     "license:audit": "cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json"
   },

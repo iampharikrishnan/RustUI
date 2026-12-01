@@ -178,6 +178,55 @@ pub fn generate_dom_instructions(template: &Template) -> Vec<DomInstruction> {
     instructions
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct OptimizationReport {
+    pub static_subtrees: usize,
+    pub dynamic_nodes: usize,
+    pub static_html_bytes: usize,
+}
+
+pub fn analyze_optimizations(template: &Template) -> OptimizationReport {
+    let mut static_subtrees = 0;
+    let mut dynamic_nodes = 0;
+    for node in &template.nodes {
+        analyze_node(node, &mut static_subtrees, &mut dynamic_nodes);
+    }
+    let static_html_bytes = render_static_html(template).len();
+    OptimizationReport {
+        static_subtrees,
+        dynamic_nodes,
+        static_html_bytes,
+    }
+}
+
+fn analyze_node(node: &Node, static_subtrees: &mut usize, dynamic_nodes: &mut usize) {
+    match node {
+        Node::Element(element) => {
+            if element.static_only() {
+                *static_subtrees += 1;
+            } else {
+                for child in &element.children {
+                    analyze_node(child, static_subtrees, dynamic_nodes);
+                }
+                for attribute in &element.attributes {
+                    if !attribute.static_only() {
+                        *dynamic_nodes += 1;
+                    }
+                }
+            }
+        }
+        Node::Text(_) => {}
+        Node::Expression(_) => *dynamic_nodes += 1,
+        Node::If(_) | Node::For(_) => *dynamic_nodes += 1,
+        Node::Component(component) => {
+            *dynamic_nodes += 1;
+            for child in &component.children {
+                analyze_node(child, static_subtrees, dynamic_nodes);
+            }
+        }
+    }
+}
+
 #[cfg(debug_assertions)]
 pub fn inspect_dom_instructions(instructions: &[DomInstruction]) -> Vec<String> {
     instructions
@@ -1105,6 +1154,16 @@ fn collapse_whitespace(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn optimization_report_counts_static_and_dynamic_regions() {
+        let template =
+            parse(r#"<main><h1>Static</h1><p class={theme}>{title}</p></main>"#).unwrap();
+        let report = analyze_optimizations(&template);
+        assert_eq!(report.static_subtrees, 1);
+        assert_eq!(report.dynamic_nodes, 2);
+        assert!(report.static_html_bytes > 0);
+    }
 
     #[cfg(debug_assertions)]
     #[test]

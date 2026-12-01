@@ -140,7 +140,7 @@ self.addEventListener("fetch", event => {{
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
           return response;
         }})
-        .catch(() => caches.match("{offline_fallback}").then(response => response || caches.match("/index.html")))
+        .catch(() => caches.match("{offline_fallback}").then(response => response || caches.match("/").then(root => root || caches.match("/index.html"))))
     );
     return;
   }}

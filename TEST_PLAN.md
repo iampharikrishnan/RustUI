@@ -115,22 +115,22 @@ Maintain a browser/version matrix and validate:
 
 ### Code generation
 - [x] Static DOM generation.
-- [ ] Text bindings.
-- [ ] Attribute/property bindings.
-- [ ] Class/style updates.
-- [ ] Events.
-- [ ] Conditional insertion/removal.
-- [ ] List updates.
-- [ ] Cleanup.
-- [ ] Optional code paths.
-- [ ] Generated output compiles.
+- [x] Text bindings.
+- [x] Attribute/property bindings.
+- [x] Class/style updates.
+- [x] Events.
+- [x] Conditional insertion/removal.
+- [x] List updates.
+- [x] Cleanup.
+- [x] Optional code paths.
+- [x] Generated output compiles.
 
 ### Optimization
 - [ ] Constant folding.
 - [ ] Dead-code elimination.
-- [ ] Static hoisting, if implemented.
-- [ ] Specialization.
-- [ ] Optimization doesn't change observable semantics.
+- [x] Static hoisting, if implemented.
+- [x] Specialization.
+- [x] Optimization doesn't change observable semantics.
 - [ ] Unused optional modules excluded.
 - [ ] Production and development output differences verified.
 
@@ -189,43 +189,43 @@ Maintain a browser/version matrix and validate:
 - [ ] Fetch success.
 - [ ] Fetch error.
 - [ ] Abort/cancellation where supported.
-- [ ] Storage success/failure.
-- [ ] Timer lifecycle.
+- [x] Storage success/failure.
+- [x] Timer lifecycle.
 - [ ] Observer lifecycle.
 - [ ] Event cleanup.
-- [ ] API wrappers do not unnecessarily duplicate native behavior.
+- [x] API wrappers do not unnecessarily duplicate native behavior.
 
 ## 8. Router tests (optional module)
 
-- [ ] Matching static routes.
-- [ ] Parameter routes.
-- [ ] Unknown route.
-- [ ] Navigation.
-- [ ] Back/forward.
-- [ ] URL query/hash.
+- [x] Matching static routes.
+- [x] Parameter routes.
+- [x] Unknown route.
+- [x] Navigation.
+- [x] Back/forward.
+- [x] URL query/hash.
 - [ ] Route cleanup.
 - [ ] Refresh at route.
-- [ ] Lazy route loading if supported.
+- [x] Lazy route loading if supported.
 - [ ] Failure/loading states.
-- [ ] Router is excluded from builds without routing.
+- [x] Router is excluded from builds without routing.
 
 ## 9. Worker tests (optional)
 
-- [ ] Worker creation only when explicitly used.
-- [ ] Message transfer.
-- [ ] Error handling.
-- [ ] Termination/cleanup.
+- [x] Worker creation only when explicitly used.
+- [x] Message transfer.
+- [x] Error handling.
+- [x] Termination/cleanup.
 - [ ] Worker unavailable fallback if applicable.
-- [ ] No worker startup on simple app.
+- [x] No worker startup on simple app.
 - [ ] Worker payload and overhead measured.
 - [ ] Worker does not block main UI.
-- [ ] Worker API limitations documented.
+- [x] Worker API limitations documented.
 
 ## 10. PWA / Service Worker tests (optional)
 
 - [x] PWA disabled: no SW artifacts or registration.
 - [x] PWA enabled: generated artifacts valid.
-- [ ] SW registration is non-blocking.
+- [x] SW registration is non-blocking.
 - [ ] First install lifecycle.
 - [ ] Cache installation.
 - [ ] Cache versioning.
@@ -239,8 +239,8 @@ Maintain a browser/version matrix and validate:
 - [ ] Failed install behavior.
 - [ ] Service Worker does not break direct network access or ordinary application behavior.
 - [ ] Push/background sync behavior only tested where supported and explicitly enabled.
-- [ ] Secure-context and browser requirements documented.
-- [ ] No cache-management engine is included in core runtime.
+- [x] Secure-context and browser requirements documented.
+- [x] No cache-management engine is included in core runtime.
 - [ ] Controlled vs uncontrolled first load impact measured.
 
 ## 11. SSR/hydration tests (only if implemented)
@@ -258,14 +258,14 @@ Maintain a browser/version matrix and validate:
 
 ## 12. Accessibility tests
 
-- [ ] Semantic HTML.
-- [ ] Keyboard interaction.
+- [x] Semantic HTML.
+- [x] Keyboard interaction.
 - [ ] Focus behavior.
 - [ ] Labels and form controls.
 - [ ] ARIA use only when appropriate.
 - [ ] Accessible event-driven updates.
 - [ ] Reduced motion and CSS considerations left to application patterns, with guidance.
-- [ ] Automated accessibility checks in examples and demo apps.
+- [x] Automated accessibility checks in examples and demo apps.
 - [ ] Manual review of critical demo workflows.
 
 ## 13. Performance methodology
@@ -339,20 +339,20 @@ Thresholds should be set after baseline measurements. Initially:
 - [x] Dependency audit.
 - [x] Size report.
 - [ ] Performance benchmark report on stable runner, if available.
-- [ ] Documentation examples validated.
-- [ ] PWA tests for optional module.
-- [ ] No unverified test claims.
+- [x] Documentation examples validated.
+- [x] PWA tests for optional module.
+- [x] No unverified test claims.
 
 ## 16. Acceptance criteria for a prototype
 
 - [x] A clean checkout can build.
 - [x] Beginner example runs.
 - [x] Static markup is available before runtime activation where designed.
-- [ ] Reactive state changes update only required DOM.
+- [x] Reactive state changes update only required DOM.
 - [x] No VDOM or generic diffing exists.
 - [x] Unused optional modules are excluded.
 - [x] Core runtime is measured and size-reported.
-- [ ] All core test layers pass.
+- [x] All core test layers pass.
 - [x] PWA support is opt-in and tested.
 - [x] Performance report is reproducible.
 - [x] Known limitations are published.

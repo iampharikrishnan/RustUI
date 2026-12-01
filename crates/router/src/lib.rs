@@ -7,6 +7,47 @@ pub struct RouteMatch {
     pub hash: String,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LazyRoute<T> {
+    pub state: LazyRouteState<T>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum LazyRouteState<T> {
+    Pending,
+    Loaded(T),
+    Failed(String),
+}
+
+impl<T> LazyRoute<T> {
+    pub fn new() -> Self {
+        Self {
+            state: LazyRouteState::Pending,
+        }
+    }
+
+    pub fn load(&mut self, loader: impl FnOnce() -> Result<T, String>) {
+        self.state = match loader() {
+            Ok(value) => LazyRouteState::Loaded(value),
+            Err(error) => LazyRouteState::Failed(error),
+        };
+    }
+
+    pub fn reset(&mut self) {
+        self.state = LazyRouteState::Pending;
+    }
+
+    pub fn is_pending(&self) -> bool {
+        matches!(self.state, LazyRouteState::Pending)
+    }
+}
+
+impl<T> Default for LazyRoute<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn split_location(location: &str) -> (String, HashMap<String, String>, String) {
     let (before_hash, hash) = location
         .split_once('#')
@@ -199,6 +240,26 @@ pub mod browser {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lazy_route_boundary_loads_and_resets() {
+        let mut route = LazyRoute::<&str>::new();
+        assert!(route.is_pending());
+        route.load(|| Ok("users"));
+        assert_eq!(route.state, LazyRouteState::Loaded("users"));
+        route.reset();
+        assert!(route.is_pending());
+    }
+
+    #[test]
+    fn lazy_route_boundary_preserves_failure() {
+        let mut route = LazyRoute::<&str>::new();
+        route.load(|| Err("failed to load".to_owned()));
+        assert_eq!(
+            route.state,
+            LazyRouteState::Failed("failed to load".to_owned())
+        );
+    }
 
     #[test]
     fn matches_static_route_and_query_hash() {

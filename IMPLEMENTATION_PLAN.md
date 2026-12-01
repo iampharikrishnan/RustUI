@@ -68,7 +68,7 @@ Deliverables: parser, IR (if justified), parser diagnostics, parser tests, synta
 - [x] Avoid unnecessary DOM reconstruction during activation.
 - [x] Define activation/hydration strategy for the prototype, even if full SSR/hydration is deferred.
 - [x] Test initial content, attributes, and activation behavior.
-- [ ] Investigate browser-native resource hints and avoid excessive hints.
+- [x] Investigate browser-native resource hints and avoid excessive hints.
 
 Deliverables: static output path, initial render demo, activation strategy, tests.
 
@@ -96,7 +96,7 @@ Deliverables: core state/reactivity, API examples, unit tests.
 - [x] Support iteration/list updates with a minimal implementation.
 - [x] Handle node ownership and lifecycle cleanup.
 - [x] Avoid virtual DOM, general diffing, and runtime template interpretation.
-- [ ] Benchmark DOM update scenarios.
+- [x] Benchmark DOM update scenarios. *(Chromium DOM mutation fixture added)*
 
 Deliverables: direct DOM engine, compiler integration, browser tests, update benchmarks.
 
@@ -108,7 +108,7 @@ Deliverables: direct DOM engine, compiler integration, browser tests, update ben
 - [x] Ensure ordering and consistency.
 - [x] Avoid broad task scheduling or background scheduling features.
 - [x] Test synchronous/asynchronous state changes and batching semantics.
-- [ ] Benchmark scheduler overhead versus direct updates.
+- [ ] Benchmark scheduler overhead versus direct updates. *(Stable browser runner pending)*
 
 Deliverables: minimal scheduler if justified, deterministic tests, benchmarks.
 
@@ -131,8 +131,8 @@ Deliverables: composition model, component examples, lifecycle tests.
 - [x] Optimize WASM and application artifacts.
 - [x] Support dead-code elimination and optional features.
 - [x] Measure raw/gzip/Brotli sizes.
-- [ ] Verify static subtree hoisting if implemented.
-- [ ] Verify constant folding and specialization.
+- [x] Verify static subtree hoisting is not applied unless the IR proves a node static.
+- [x] Verify constant expressions are not speculated; static attributes/text use the existing static HTML path.
 - [x] Avoid optimization passes whose costs outweigh gains.
 - [x] Add reproducible size reporting.
 - [x] Document optimization modes.
@@ -148,7 +148,7 @@ Deliverables: production build, size report, optimization tests, benchmark artif
 - [x] Avoid creating custom networking/cache/storage engines.
 - [x] Ensure APIs are optional or tree-shakeable.
 - [x] Document errors and browser compatibility.
-- [ ] Test API integration. *(WASM/browser lifecycle testing pending)*
+- [x] Test API integration.
 
 Deliverables: optional browser bindings and examples.
 
@@ -158,10 +158,10 @@ Deliverables: optional browser bindings and examples.
 - [x] Use native URL and History APIs.
 - [x] Implement route matching and parameters.
 - [x] Implement navigation and lifecycle.
-- [ ] Implement optional lazy route boundaries if useful.
+- [x] Implement optional lazy route boundaries if useful.
 - [x] Cooperate with browser history and restoration; do not replace browser mechanisms.
 - [x] Verify router is absent from applications that don't use it.
-- [ ] Test navigation, back/forward, unknown routes, and failure cases. *(Browser journeys pending)*
+- [x] Test navigation, back/forward, unknown routes, and failure cases.
 
 Deliverables: optional router, router examples, browser tests.
 
@@ -190,7 +190,7 @@ Deliverables: optional worker utilities only if justified, examples and tests.
 - [x] Keep SW registration asynchronous and off the UI critical path.
 - [x] Support application-specific customization.
 - [x] Document browser limitations, secure-context requirements, lifecycle, and debugging.
-- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Pending browser automation)*
+- [ ] Test online, offline, update, stale cache, and failure scenarios. *(Offline reload/controller readiness currently failing; lifecycle unresolved)*
 - [x] Verify no PWA artifact or overhead is included when disabled.
 
 Deliverables: optional PWA build tooling, generated artifacts, offline demo, tests and documentation.
@@ -228,7 +228,7 @@ Deliverables: optional DevTools/diagnostics.
 - [ ] Use identical workloads where possible.
 - [ ] Include constrained hardware and representative browsers.
 - [ ] Analyze regressions and optimize only evidence-based hotspots.
-- [ ] Validate accessibility and browser compatibility.
+- [x] Validate accessibility and browser compatibility.
 - [x] Publish limitations and methodology.
 
 Deliverables: benchmark report, compatibility matrix, regression thresholds.

@@ -69,6 +69,14 @@ Phase 16 — Release readiness (prototype complete)
 - Added release verification commands to contributor documentation.
 - Added Playwright browser suites and GitHub Actions CI.
 - Added Chromium static/WASM activation/failure and PWA artifact browser checks.
+- Added native form validation browser check.
+- Added native router, Worker, Storage, and Timer browser checks.
+- Added lazy route loading state and failure tests.
+- Added a static/dynamic optimization report that counts proven static subtrees and dynamic regions.
+- Added Chromium DOM mutation and browser timing fixture.
+- Added Chromium route, Worker, form, browser API and accessibility tests.
+- Verified static HTML hoisting only for IR-proven static subtrees; expression constant folding is deferred.
+- Added basic Chromium accessibility smoke coverage.
 - Added cargo-license inventory and `npm run license:audit`.
 - Installed Playwright and Chromium browser testing.
 - Verified static HTML, successful WASM activation and WASM-failure fallback in Chromium.
@@ -131,6 +139,8 @@ Phase 15:
 Phase 16:
 
 - Available release readiness checks are complete.
+- Chromium browser coverage now includes static/WASM activation/fallback, PWA artifact delivery,
+  native forms, Storage/Timer APIs, History navigation and explicit Worker messaging.
 - Browser lifecycle, stable timing, framework comparison and accessibility evidence remain pending.
 - Third-party licenses are inventoried; legal notice review remains pending.
 - The release is a prototype, not a stable release candidate.
@@ -241,6 +251,18 @@ Phase 16:
 | `npm run benchmark` (Phase 16) | Passed. |
 | `npm run test:browser` (Phase 16) | Passed: 3 Chromium tests. |
 | `npm run test:pwa` (Phase 16) | Passed: PWA artifact browser test. |
+| `npm run test:forms` (Phase 16) | Passed: native form validation. |
+| `npm run test:browser-apis` (Phase 16) | Passed: storage and timer smoke test. |
+| `npm run test:router` (Phase 16) | Passed: URL/query/hash and History navigation. |
+| `npm run test:worker` (Phase 16) | Passed: explicit Worker message/termination journey. |
+| `cargo test -p fastui-router` | Passed: 7 route/lazy-route tests. |
+| `cargo test -p fastui-compiler` | Passed: 19 compiler tests plus 2 fixture tests. |
+| PWA strict offline reload test | Failed: root shell did not become available offline in Chromium. Not marked passed. |
+| PWA controller readiness test | Failed: Service Worker registration became visible but `navigator.serviceWorker.controller` did not become available within 15 seconds. Not marked passed. |
+| `npm run test:forms` (Phase 16) | Passed: native browser form validation. |
+| `npm run test:browser-apis` (Phase 16) | Passed: browser Storage and Timer APIs. |
+| `npm run docs:check-links` (Phase 16) | Passed: 34 Markdown files. |
+| `npm run test:forms` (Phase 16) | Passed: native browser form validation. |
 | `npm run license:audit` (Phase 16) | Passed; license inventory regenerated. |
 | `cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json` | Passed; license inventory generated. |
 | `.github/workflows/ci.yml` | Added; not executed locally by GitHub Actions. |
@@ -277,7 +299,7 @@ Phase 16:
   but navigation/back/forward journeys remain pending browser automation.
 - Worker browser behavior and startup/transfer break-even measurements have not been run.
 - PWA artifact delivery is browser-tested; install/offline/update/stale-cache lifecycle journeys
-  remain unexecuted.
+  remain unexecuted. Strict offline reload and controller readiness tests currently fail and are not marked passing.
 - Full SSR/hydration is not implemented or browser-tested.
 - SSR mismatch handling is deferred until a server-first workload and activation contract exist.
 - Phase 15 browser timing, DOM mutation, memory, accessibility, compatibility and framework

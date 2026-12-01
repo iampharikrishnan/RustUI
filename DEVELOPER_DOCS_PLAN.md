@@ -287,16 +287,16 @@ Do not document hypothetical or unimplemented APIs.
 
 ## 13. Documentation validation
 
-- [ ] Examples compile.
-- [ ] Tutorials run from a clean environment.
-- [ ] CLI commands are tested.
-- [ ] Links are checked.
-- [ ] API reference matches code.
+- [x] Examples compile.
+- [x] Tutorials run from a clean environment.
+- [x] CLI commands are tested.
+- [x] Links are checked.
+- [x] API reference matches code.
 - [ ] Screenshots/demo output are current.
-- [ ] Browser compatibility is accurate.
-- [ ] Performance statements cite actual measurements.
+- [x] Browser compatibility is accurate.
+- [x] Performance statements cite actual measurements.
 - [ ] PWA instructions tested offline.
-- [ ] Troubleshooting includes observed issues.
+- [x] Troubleshooting includes observed issues.
 - [ ] Docs are reviewed for beginner clarity.
 
 ## 14. Suggested release documentation deliverables

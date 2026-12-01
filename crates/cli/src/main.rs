@@ -329,6 +329,7 @@ fn generate_pwa_artifacts(root: &Path, dist: &Path) -> Result<(), String> {
         .map_err(|error| format!("could not write manifest.webmanifest: {error}"))?;
 
     let mut assets = Vec::new();
+    assets.push("/".to_owned());
     for name in ["index.html", "app.js", "app.wasm"] {
         let path = dist.join(name);
         if path.is_file() {
