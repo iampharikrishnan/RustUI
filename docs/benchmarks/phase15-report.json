@@ -1,6 +1,6 @@
 {
   "status": "measured-local-chromium-and-rust",
-  "measuredAt": "2026-12-01T16:13:52.593Z",
+  "measuredAt": "2026-12-01T18:13:50.798Z",
   "platform": {
     "os": "win32 10.0.26300",
     "cpuModel": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
@@ -93,116 +93,116 @@
       "direct1000Updates1Effect": {
         "samples": 25,
         "effectRuns": 1001,
-        "minUs": 373.7,
-        "p50Us": 429,
-        "p95Us": 510.1,
-        "p99Us": 544.6,
-        "maxUs": 544.6
+        "minUs": 375.7,
+        "p50Us": 386.7,
+        "p95Us": 770.1,
+        "p99Us": 825.4,
+        "maxUs": 825.4
       },
       "batched1000Updates1Effect": {
         "samples": 25,
         "effectRuns": 2,
-        "minUs": 110.2,
-        "p50Us": 114.6,
-        "p95Us": 190.4,
-        "p99Us": 197.5,
-        "maxUs": 197.5
+        "minUs": 113.3,
+        "p50Us": 116,
+        "p95Us": 122.1,
+        "p99Us": 199.4,
+        "maxUs": 199.4
       },
       "direct1000Signals1000Effects": {
         "samples": 25,
         "effectRuns": 2000,
-        "minUs": 408.4,
-        "p50Us": 503.7,
-        "p95Us": 679.6,
-        "p99Us": 850.2,
-        "maxUs": 850.2
+        "minUs": 408.2,
+        "p50Us": 504.1,
+        "p95Us": 700.4,
+        "p99Us": 929.4,
+        "maxUs": 929.4
       },
       "batched1000Signals1000Effects": {
         "samples": 25,
         "effectRuns": 2000,
-        "minUs": 487.7,
-        "p50Us": 608.3,
-        "p95Us": 1127.3,
-        "p99Us": 1673.1,
-        "maxUs": 1673.1
+        "minUs": 559.8,
+        "p50Us": 606,
+        "p95Us": 1028.3,
+        "p99Us": 1093.4,
+        "maxUs": 1093.4
       }
     },
     "browserStartup": {
       "coldLoad": {
         "samples": 10,
-        "minMs": 83.839,
-        "p50Ms": 96.903,
-        "p95Ms": 147.555,
-        "p99Ms": 147.555,
-        "maxMs": 147.555
+        "minMs": 78.406,
+        "p50Ms": 84.043,
+        "p95Ms": 141.101,
+        "p99Ms": 141.101,
+        "maxMs": 141.101
       },
       "warmReload": {
         "samples": 10,
-        "minMs": 51.488,
-        "p50Ms": 61.599,
-        "p95Ms": 80.106,
-        "p99Ms": 80.106,
-        "maxMs": 80.106
+        "minMs": 46.84,
+        "p50Ms": 50.446,
+        "p95Ms": 60.359,
+        "p99Ms": 60.359,
+        "maxMs": 60.359
       }
     },
     "domOperations": {
       "textUpdates1000": {
         "samples": 15,
-        "minMs": 0.1,
-        "p50Ms": 0.2,
-        "p95Ms": 0.5,
-        "p99Ms": 0.7,
-        "maxMs": 0.7
+        "minMs": 0.2,
+        "p50Ms": 0.3,
+        "p95Ms": 0.4,
+        "p99Ms": 0.6,
+        "maxMs": 0.6
       },
       "appendRemove1000": {
         "samples": 15,
-        "minMs": 0.6,
-        "p50Ms": 0.7,
-        "p95Ms": 0.8,
-        "p99Ms": 0.8,
-        "maxMs": 0.8
+        "minMs": 0.7,
+        "p50Ms": 1.2,
+        "p95Ms": 1.4,
+        "p99Ms": 1.6,
+        "maxMs": 1.6
       },
       "conditionalToggle1000": {
         "samples": 15,
         "minMs": 0.3,
         "p50Ms": 0.4,
-        "p95Ms": 0.5,
-        "p99Ms": 0.6,
-        "maxMs": 0.6
+        "p95Ms": 0.7,
+        "p99Ms": 0.8,
+        "maxMs": 0.8
       },
       "list500FullReplaceReorder": {
         "samples": 15,
-        "minMs": 0.6,
-        "p50Ms": 0.6,
-        "p95Ms": 0.8,
-        "p99Ms": 1.2,
-        "maxMs": 1.2
+        "minMs": 0.5,
+        "p50Ms": 0.7,
+        "p95Ms": 0.9,
+        "p99Ms": 1.3,
+        "maxMs": 1.3
       },
       "list500KeyedReuseReorder": {
         "samples": 15,
-        "minMs": 0.2,
+        "minMs": 0.4,
         "p50Ms": 0.4,
-        "p95Ms": 0.5,
-        "p99Ms": 0.8,
-        "maxMs": 0.8
+        "p95Ms": 0.6,
+        "p99Ms": 0.6,
+        "maxMs": 0.6
       }
     },
     "navigation1000PushState": {
       "samples": 10,
-      "minMs": 216.8,
-      "p50Ms": 224.9,
-      "p95Ms": 309,
-      "p99Ms": 309,
-      "maxMs": 309
+      "minMs": 192.4,
+      "p50Ms": 197.2,
+      "p95Ms": 217.8,
+      "p99Ms": 217.8,
+      "maxMs": 217.8
     },
-    "usedJsHeapBytes": 2389089,
+    "usedJsHeapBytes": 2396373,
     "workerStartup": {
       "samples": 10,
-      "minMs": 6.5,
-      "p50Ms": 8.8,
-      "p95Ms": 19.8,
-      "p99Ms": 19.8,
-      "maxMs": 19.8
+      "minMs": 5.6,
+      "p50Ms": 6.5,
+      "p95Ms": 20.9,
+      "p99Ms": 20.9,
+      "maxMs": 20.9
     },
     "workerBreakEven": {
       "1KB_0iters": {
@@ -217,18 +217,18 @@
         "workerStructuredClone": {
           "samples": 7,
           "minMs": 0,
-          "p50Ms": 0.1,
-          "p95Ms": 8,
-          "p99Ms": 8,
-          "maxMs": 8
+          "p50Ms": 0,
+          "p95Ms": 5.9,
+          "p99Ms": 5.9,
+          "maxMs": 5.9
         },
         "workerTransferable": {
           "samples": 7,
           "minMs": 0,
           "p50Ms": 0.1,
-          "p95Ms": 0.4,
-          "p99Ms": 0.4,
-          "maxMs": 0.4
+          "p95Ms": 0.8,
+          "p99Ms": 0.8,
+          "maxMs": 0.8
         }
       },
       "64KB_100kIters": {
@@ -236,96 +236,96 @@
           "samples": 7,
           "minMs": 0.2,
           "p50Ms": 0.3,
-          "p95Ms": 0.7,
-          "p99Ms": 0.7,
-          "maxMs": 0.7
+          "p95Ms": 0.8,
+          "p99Ms": 0.8,
+          "maxMs": 0.8
         },
         "workerStructuredClone": {
           "samples": 7,
-          "minMs": 0.2,
+          "minMs": 0.1,
           "p50Ms": 0.4,
-          "p95Ms": 1,
-          "p99Ms": 1,
-          "maxMs": 1
+          "p95Ms": 1.1,
+          "p99Ms": 1.1,
+          "maxMs": 1.1
         },
         "workerTransferable": {
           "samples": 7,
           "minMs": 0.1,
-          "p50Ms": 0.2,
-          "p95Ms": 0.4,
-          "p99Ms": 0.4,
-          "maxMs": 0.4
+          "p50Ms": 0.3,
+          "p95Ms": 0.6,
+          "p99Ms": 0.6,
+          "maxMs": 0.6
         }
       },
       "512KB_2mIters": {
         "mainThread": {
           "samples": 7,
-          "minMs": 0.9,
-          "p50Ms": 2.1,
-          "p95Ms": 17.8,
-          "p99Ms": 17.8,
-          "maxMs": 17.8
+          "minMs": 1.1,
+          "p50Ms": 1.8,
+          "p95Ms": 4.3,
+          "p99Ms": 4.3,
+          "maxMs": 4.3
         },
         "workerStructuredClone": {
           "samples": 7,
-          "minMs": 1.3,
-          "p50Ms": 1.6,
-          "p95Ms": 3.3,
-          "p99Ms": 3.3,
-          "maxMs": 3.3
+          "minMs": 1.4,
+          "p50Ms": 1.5,
+          "p95Ms": 3.2,
+          "p99Ms": 3.2,
+          "maxMs": 3.2
         },
         "workerTransferable": {
           "samples": 7,
           "minMs": 1.1,
-          "p50Ms": 1.2,
-          "p95Ms": 1.8,
-          "p99Ms": 1.8,
-          "maxMs": 1.8
+          "p50Ms": 1.3,
+          "p95Ms": 1.7,
+          "p99Ms": 1.7,
+          "maxMs": 1.7
         }
       },
       "64KB_20mIters": {
         "mainThread": {
           "samples": 7,
-          "minMs": 9.4,
+          "minMs": 8.8,
           "p50Ms": 9.6,
-          "p95Ms": 10.1,
-          "p99Ms": 10.1,
-          "maxMs": 10.1
-        },
-        "workerStructuredClone": {
-          "samples": 7,
-          "minMs": 10.1,
-          "p50Ms": 10.9,
           "p95Ms": 12.2,
           "p99Ms": 12.2,
           "maxMs": 12.2
         },
+        "workerStructuredClone": {
+          "samples": 7,
+          "minMs": 10.4,
+          "p50Ms": 11.1,
+          "p95Ms": 11.8,
+          "p99Ms": 11.8,
+          "maxMs": 11.8
+        },
         "workerTransferable": {
           "samples": 7,
           "minMs": 10.1,
-          "p50Ms": 10.5,
-          "p95Ms": 11.5,
-          "p99Ms": 11.5,
-          "maxMs": 11.5
+          "p50Ms": 10.8,
+          "p95Ms": 11.1,
+          "p99Ms": 11.1,
+          "maxMs": 11.1
         }
       }
     },
     "pwaLoadComparison": {
       "uncontrolledFirstLoad": {
         "samples": 5,
-        "minMs": 102.041,
-        "p50Ms": 129.255,
-        "p95Ms": 159.033,
-        "p99Ms": 159.033,
-        "maxMs": 159.033
+        "minMs": 98.234,
+        "p50Ms": 99.973,
+        "p95Ms": 152.382,
+        "p99Ms": 152.382,
+        "maxMs": 152.382
       },
       "swControlledRepeatLoad": {
         "samples": 5,
-        "minMs": 65.722,
-        "p50Ms": 81.118,
-        "p95Ms": 163.628,
-        "p99Ms": 163.628,
-        "maxMs": 163.628
+        "minMs": 57.779,
+        "p50Ms": 59.863,
+        "p95Ms": 105.418,
+        "p99Ms": 105.418,
+        "maxMs": 105.418
       }
     }
   },

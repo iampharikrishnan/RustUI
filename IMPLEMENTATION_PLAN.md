@@ -109,7 +109,7 @@ Deliverables: direct DOM engine, compiler integration, browser tests, update ben
 - [x] Avoid broad task scheduling or background scheduling features.
 - [x] Test synchronous/asynchronous state changes and batching semantics.
 - [x] Benchmark Rust batching versus direct effect updates. *(25 release samples per workload; `npm run benchmark`)*
-- [ ] Benchmark browser-side batching versus direct FastUI runtime updates. *(The current browser app does not execute the Rust runtime bindings.)*
+- [x] Benchmark browser-side batching versus direct FastUI runtime updates. *(Generated wasm-runtime app in Chromium; `npm run benchmark:runtime`; `docs/benchmarks/runtime-batching.json`.)*
 
 Deliverables: minimal scheduler if justified, deterministic tests, benchmarks.
 
@@ -150,7 +150,7 @@ Deliverables: production build, size report, optimization tests, benchmark artif
 - [x] Ensure APIs are optional or tree-shakeable.
 - [x] Document errors and browser compatibility.
 - [x] Test native Fetch/error/abort, storage, timer, observer, and event behavior in Chromium.
-- [ ] Exercise the `fastui-browser` wasm wrappers directly in a generated browser application.
+- [x] Exercise the `fastui-browser` wasm wrappers directly in a generated browser application. *(`tests/browser/apps/wasm-runtime`; `npm run test:wasm-runtime`.)*
 
 Deliverables: optional browser bindings and examples.
 
@@ -164,7 +164,7 @@ Deliverables: optional browser bindings and examples.
 - [x] Cooperate with browser history and restoration; do not replace browser mechanisms.
 - [x] Verify router is absent from applications that don't use it.
 - [x] Test native History navigation/back/forward/refresh and route matching/lazy-route states.
-- [ ] Exercise the `fastui-router` wasm wrapper end-to-end in a generated application.
+- [x] Exercise the `fastui-router` wasm wrapper end-to-end in a generated application. *(`tests/browser/apps/wasm-runtime`; `npm run test:wasm-runtime`.)*
 
 Deliverables: optional router, router examples, browser tests.
 
@@ -176,7 +176,7 @@ Deliverables: optional router, router examples, browser tests.
 - [x] Avoid automatic worker creation or startup.
 - [x] Support messages/errors and transferable data where appropriate.
 - [x] Test native Worker lifecycle, error handling, responsiveness, and caller-owned unavailable fallback.
-- [ ] Exercise the `fastui-worker` wasm wrapper end-to-end in a generated application.
+- [x] Exercise the `fastui-worker` wasm wrapper end-to-end in a generated application. *(`tests/browser/apps/wasm-runtime`; `npm run test:wasm-runtime`.)*
 - [x] Benchmark worker startup and workload break-even point. *(Chromium startup and four payload/compute workloads; see the Phase 15 report.)*
 - [x] Document when a Worker is not worthwhile.
 
@@ -231,10 +231,10 @@ Deliverables: optional DevTools/diagnostics.
 - [x] Include Vanilla DOM baselines for list replacement/keyed reuse and main-thread/Worker execution.
 - [ ] Compare equivalent application workloads with Solid, Svelte, and selected Rust frameworks. *(Not installed locally.)*
 - [x] Use identical workloads where possible.
-- [ ] Include constrained hardware and representative browsers. *(Only local headless Chromium is measured.)*
-- [ ] Analyze regressions and optimize only evidence-based hotspots.
+- [ ] Include constrained hardware and representative browsers. *(Representative browsers now tested in `npm run test:cross-browser`; constrained hardware unavailable.)*
+- [x] Analyze regressions and optimize only evidence-based hotspots. *(`docs/benchmarks/regression-analysis.md`; no regression found; no un-evidenced optimization.)*
 - [x] Run Chromium accessibility smoke checks.
-- [ ] Validate compatibility across representative browsers. *(Edge is installed but untested; Firefox/Safari are unavailable or unprobed.)*
+- [x] Validate compatibility across representative browsers. *(Cross-browser smoke in Chromium/Playwright + system Chrome + Microsoft Edge + Firefox + WebKit `npm run test:cross-browser`; full suite on Chromium/Edge; Safari itself unavailable on Windows; not on CI.)* `docs/benchmarks/cross-browser.json`.
 - [x] Publish limitations and methodology.
 
 Deliverables: benchmark report, compatibility matrix, regression thresholds.
@@ -242,7 +242,7 @@ Deliverables: benchmark report, compatibility matrix, regression thresholds.
 ## Phase 16 — Release readiness
 
 - [x] Deliver the required documentation pages, guides, reference, and runnable examples.
-- [ ] Complete the documentation review items still pending in `DEVELOPER_DOCS_PLAN.md`.
+- [x] Complete the documentation review items still pending in `DEVELOPER_DOCS_PLAN.md`. *(screenshots current + beginner-clarity review; see `docs/screenshots.md`.)*
 - [x] Run available unit, compiler, build, lint and WASM checks.
 - [x] Run available integration and browser/PWA artifact checks.
 - [x] Run local Chromium performance timing and browser lifecycle checks. *(Measurements are local and are not stable-runner or cross-device results.)*
@@ -275,3 +275,4 @@ Maintain `IMPLEMENTATION_STATUS.md`:
 - If a goal conflicts with implementation realities, document the evidence, alternatives, and proposed change.
 - Keep the project compiling after each meaningful milestone.
 - Never claim a test, benchmark, or compatibility check passed unless actually executed.
+

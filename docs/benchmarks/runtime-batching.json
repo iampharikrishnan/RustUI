@@ -1,0 +1,71 @@
+{
+  "status": "measured-local-chromium-fastui-runtime",
+  "measuredAt": "2026-12-01T18:00:36.605Z",
+  "platform": {
+    "os": "win32 10.0.26300",
+    "node": "v24.12.0",
+    "browser": "Chromium 158.0.8127.88"
+  },
+  "app": "generated wasm-runtime app (fastui-runtime signals + bound DOM text)",
+  "method": "For N signal writes, count effect re-runs (DOM text updates) and wall time. direct = Signal::set in a loop; batch = same loop inside fastui_runtime::batch. 15 samples per workload.",
+  "workloads": {
+    "n=10": {
+      "direct": {
+        "samples": 15,
+        "minMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0.1,
+        "maxMs": 0.1,
+        "effectRunsPerUpdateCycle": 10
+      },
+      "batch": {
+        "samples": 15,
+        "minMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0.1,
+        "maxMs": 0.2,
+        "effectRunsPerUpdateCycle": 1
+      }
+    },
+    "n=100": {
+      "direct": {
+        "samples": 15,
+        "minMs": 0.2,
+        "p50Ms": 0.4,
+        "p95Ms": 0.7,
+        "maxMs": 3.2,
+        "effectRunsPerUpdateCycle": 100
+      },
+      "batch": {
+        "samples": 15,
+        "minMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0.1,
+        "maxMs": 0.1,
+        "effectRunsPerUpdateCycle": 1
+      }
+    },
+    "n=1000": {
+      "direct": {
+        "samples": 15,
+        "minMs": 1.2,
+        "p50Ms": 1.5,
+        "p95Ms": 3.1,
+        "maxMs": 3.4,
+        "effectRunsPerUpdateCycle": 1000
+      },
+      "batch": {
+        "samples": 15,
+        "minMs": 0,
+        "p50Ms": 0.1,
+        "p95Ms": 0.2,
+        "maxMs": 0.2,
+        "effectRunsPerUpdateCycle": 1
+      }
+    }
+  },
+  "limitations": [
+    "Local headless Chromium on one machine; not a stable CI runner.",
+    "Measures effect re-run count + wall time, not full paint/layout."
+  ]
+}

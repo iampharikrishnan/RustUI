@@ -1,0 +1,31 @@
+{
+  "measuredAt": "2026-12-01T18:19:26.923Z",
+  "note": "local; Safari not available on Windows; no constrained hardware",
+  "results": [
+    {
+      "label": "Chromium (Playwright)",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "label": "Firefox (Playwright)",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "label": "WebKit (Playwright, Safari engine proxy)",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "label": "Google Chrome (system)",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "label": "Microsoft Edge (system)",
+      "ok": true,
+      "failures": []
+    }
+  ]
+}

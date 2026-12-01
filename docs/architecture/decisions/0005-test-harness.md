@@ -18,3 +18,12 @@ Browser tooling is deliberately deferred from core runtime dependencies. It belo
 and CI tooling, not application payloads. Current Playwright API/router/Worker smoke tests exercise
 native browser APIs; they do not prove that the wasm wrapper crates work end-to-end inside generated
 applications.
+
+## Update: wasm wrapper integration + cross-browser
+
+`wasm-bindgen-cli` 0.2.130 is now installed in developer/CI tooling (not an application payload)
+and a generated `wasm-bindgen` app (`tests/browser/apps/wasm-runtime`) exercises the
+`fastui-runtime`, `fastui-browser`, `fastui-router`, and `fastui-worker` wasm wrappers end-to-end
+in Playwright. Cross-browser smoke validation runs on Chromium, Firefox, and WebKit
+(`scripts/test-cross-browser.js`). `wasm-bindgen-test` remains available but is not the primary
+harness; Playwright drives the real generated app. Failed `cache.addAll` PWA install is covered.

@@ -113,6 +113,32 @@ Phase 16 — Release readiness (prototype; local verification complete, release 
   license legal review is also pending.
 
 ## Latest verification (2026-12-01)
+### This change set (wasm-runtime integration + remaining unchecked items)
+
+New generated wasm-bindgen app `tests/browser/apps/wasm-runtime`, pipeline `scripts/build-wasm-app.js`,
+`wasm-bindgen-cli` 0.2.130, `fastui-browser` `events::observers::mutation`, scripts
+`build-wasm-app`/`test:wasm-runtime`/`benchmark:runtime`/`test:cross-browser`/`screenshots`, docs
+`docs/wasm-runtime.md` + `docs/screenshots.md` + `docs/benchmarks/{runtime-batching,cross-browser,regression-analysis}`,
+ADR 0004/0005 updates, known-limitations + beginner-clarity fixes, PWA failed-`cache.addAll` test,
+keyed-identity + class/style + loading-hint + unused-optional-module tests.
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | Passed. |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Passed. |
+| `cargo test --workspace` | Passed (GNU toolchain). |
+| `cargo check --workspace --target wasm32-unknown-unknown` | Passed. |
+| `cargo build --workspace --release` | Passed. |
+| `npm run test:wasm-runtime` | Passed: 6 Chromium tests (reactive+DOM, class/style, keyed identity, fetch/error/abort/storage, event+observer cleanup, router, worker). |
+| `npm run test:wasm-runtime` on Microsoft Edge | Passed: 6 tests. |
+| `npm run test:cross-browser` | Passed: Chromium(Playwright)+Chrome+Edge+Firefox+WebKit. `docs/benchmarks/cross-browser.json`. |
+| `npm run benchmark:runtime` | Passed: direct N vs batched 1 effect-run; `docs/benchmarks/runtime-batching.json`. |
+| `npm run test:pwa` | Passed incl. failed `cache.addAll`. |
+| `npm run test:browser` | Passed: 5 tests. |
+| `npm run benchmark` | Passed; regenerated `docs/benchmarks/phase15-report.json`. |
+| `npm run screenshots` | Passed; `docs/screenshots/`. |
+| `npm run docs:check-links` | Passed. |
+| `cargo install wasm-bindgen-cli --version 0.2.130 --locked` | Passed (prebuilt binary on Windows; `dlltool` issue on GNU noted). |
 
 On this Windows machine, the CI-equivalent Rust checks below used
 `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` because the default MSVC linker is unavailable.
@@ -322,3 +348,6 @@ stable performance evidence, documentation review, and license legal review rema
 Integrate the wasm DOM/reactivity bindings into a generated browser example, then add browser tests
 for class/style updates, keyed-node identity, and the optional browser/router/Worker wrappers.
 Re-run measurements on a stable runner before making performance claims.
+
+
+

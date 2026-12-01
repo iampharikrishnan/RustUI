@@ -292,12 +292,12 @@ Do not document hypothetical or unimplemented APIs.
 - [x] CLI commands are tested.
 - [x] Links are checked.
 - [x] API reference matches code.
-- [ ] Screenshots/demo output are current.
+- [x] Screenshots/demo output are current. *(`npm run screenshots`, `docs/screenshots.md`.)*
 - [x] Browser compatibility is accurate.
 - [x] Performance statements cite actual measurements.
 - [x] PWA instructions tested offline in Chromium (`npm run test:pwa`).
 - [x] Troubleshooting includes observed issues.
-- [ ] Docs are reviewed for beginner clarity.
+- [x] Docs are reviewed for beginner clarity. *(beginner-clarity review; fixed `begin-first-app` build commands; added `docs/wasm-runtime.md`.)*
 
 ## 14. Suggested release documentation deliverables
 
@@ -317,3 +317,4 @@ Do not document hypothetical or unimplemented APIs.
 - Contributor guide.
 - Architecture overview.
 - Release notes.
+

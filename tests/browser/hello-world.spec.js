@@ -42,3 +42,26 @@ test("PWA artifacts are absent by default", () => {
     expect(fs.existsSync(path.join(dist, name))).toBe(false);
   }
 });
+
+test("unused optional modules are excluded from minimal output", async () => {
+  const dist = path.join("examples", "hello-world", "dist");
+  const entries = fs.readdirSync(dist).sort();
+  // only core artifacts; no PWA/router/worker/browser optional modules
+  expect(entries).toEqual(["app.js", "app.wasm", "index.html"]);
+  const html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+  expect(html).not.toContain("sw.js");
+  expect(html).not.toContain("pwa.js");
+  expect(html).not.toContain("manifest.webmanifest");
+});
+
+test("loading hints are appropriate and not excessive", async () => {
+  const dist = path.join("examples", "hello-world", "dist");
+  const html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+  const hints = [...html.matchAll(/<link\s+[^>]*rel="(preload|prefetch|preconnect|dns-prefetch|modulepreload)"[^>]*>/g)];
+  // no duplicate hints for the same resource; total kept minimal
+  const keys = hints.map((m) => m[0]);
+  expect(new Set(keys).size).toBe(keys.length);
+  expect(keys.length).toBeLessThanOrEqual(2);
+  // static content is present without relying on loading hints
+  expect(html).toContain("<h1>Hello, FastUI</h1>");
+});

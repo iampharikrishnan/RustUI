@@ -166,6 +166,32 @@ pub mod fetch {
                     disconnect: Box::new(disconnect),
                 }
             }
+
+            /// Register a `MutationObserver` on `target` watching child-list
+            /// changes. The returned handle disconnects on `disconnect()` or drop.
+            pub fn mutation(
+                target: &web_sys::Node,
+                callback: impl FnMut(Vec<web_sys::MutationRecord>, web_sys::MutationObserver) + 'static,
+            ) -> ObserverHandle {
+                use wasm_bindgen::JsCast;
+                use wasm_bindgen::closure::Closure;
+
+                let closure = Closure::wrap(Box::new(callback)
+                    as Box<dyn FnMut(Vec<web_sys::MutationRecord>, web_sys::MutationObserver)>);
+                let observer = web_sys::MutationObserver::new(closure.as_ref().unchecked_ref())
+                    .expect("MutationObserver::new should succeed");
+                let options = web_sys::MutationObserverInit::new();
+                options.set_child_list(true);
+                observer
+                    .observe_with_options(target, &options)
+                    .expect("MutationObserver::observe should succeed");
+                // The closure must outlive the observer; disconnection stops callbacks.
+                closure.forget();
+                let observer_for_disconnect = observer.clone();
+                ObserverHandle {
+                    disconnect: Box::new(move || observer_for_disconnect.disconnect()),
+                }
+            }
         }
 
         impl Listener {

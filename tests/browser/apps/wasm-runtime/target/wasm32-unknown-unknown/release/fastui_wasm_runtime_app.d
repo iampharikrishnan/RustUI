@@ -1,0 +1,1 @@
+F:\wasmFramework\tests\browser\apps\wasm-runtime\target\wasm32-unknown-unknown\release\fastui_wasm_runtime_app.wasm: F:\wasmFramework\crates\browser\src\lib.rs F:\wasmFramework\crates\router\src\lib.rs F:\wasmFramework\crates\runtime\src\lib.rs F:\wasmFramework\crates\worker\src\lib.rs F:\wasmFramework\tests\browser\apps\wasm-runtime\src\lib.rs

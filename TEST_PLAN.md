@@ -131,7 +131,7 @@ Maintain a browser/version matrix and validate:
 - [x] Static hoisting, if implemented.
 - [x] Specialization.
 - [x] Optimization doesn't change observable semantics.
-- [ ] Unused optional modules excluded.
+- [x] Unused optional modules excluded. *(minimal app has no optional deps/artifacts; `cargo tree` empty; browser test.)*
 - [x] Production and development diagnostics output differs as intended (`fastui inspect` in debug and release).
 
 ## 4. Reactive runtime tests
@@ -159,14 +159,14 @@ Maintain a browser/version matrix and validate:
 - [x] Text update.
 - [x] Attribute update.
 - [x] Property update.
-- [ ] Class update.
-- [ ] Style update.
+- [x] Class update. *(`bind_class`, browser test.)*
+- [x] Style update. *(`bind_style`, browser test.)*
 - [x] Event binding.
 - [x] Event removal.
 - [x] Conditional rendering.
-- [ ] List insertion through `KeyedListBinding` in a browser.
-- [ ] List removal through `KeyedListBinding` in a browser.
-- [ ] List reorder through `KeyedListBinding` in a browser.
+- [x] List insertion through `KeyedListBinding` in a browser. *(node identity verified.)*
+- [x] List removal through `KeyedListBinding` in a browser. *(node identity verified.)*
+- [x] List reorder through `KeyedListBinding` in a browser. *(node identity verified.)*
 - [x] Keyed diff planning for insertion/removal/reorder is unit-tested; DOM node identity remains browser-unverified.
 - [x] Cleanup after component/region disposal.
 - [x] No unnecessary mutation for unrelated state.
@@ -181,18 +181,18 @@ Maintain a browser/version matrix and validate:
 - [x] Bootstrap does not load optional modules.
 - [x] Minimal hello-world load through WASM activation is measured locally (not split into download/compile/init).
 - [x] Static `h1` node identity is preserved across activation.
-- [ ] Loading hints are appropriate and not excessive.
+- [x] Loading hints are appropriate and not excessive. *(no excessive hints; static content intact; test.)*
 - [x] Static content remains visible after WASM activation failure.
 
 ## 7. Browser API tests
 
 - Browser smoke tests exercise native APIs; the wasm wrappers are compiled but are not yet driven by the generated hello-world app.
 - [x] Native Fetch success/error/abort behavior in Chromium.
-- [ ] Fetch success/error/abort through `fastui-browser` wasm wrappers.
+- [x] Fetch success/error/abort through `fastui-browser` wasm wrappers. *(generated app; `npm run test:wasm-runtime`.)*
 - [x] Storage success/failure.
 - [x] Timer lifecycle.
 - [x] Native Observer disconnect and native Event cleanup smoke checks.
-- [ ] Observer/Event cleanup through `fastui-browser` wrappers.
+- [x] Observer/Event cleanup through `fastui-browser` wrappers. *(`events::Listener` drop + `events::observers::mutation` disconnect; test.)*
 - [x] API wrappers do not unnecessarily duplicate native behavior.
 
 ## 8. Router tests (optional module)
@@ -236,7 +236,7 @@ Maintain a browser/version matrix and validate:
 - [x] Network-first navigation and same-origin asset policy (generated-worker assertions plus browser lifecycle).
 - [x] Stale content policy documented.
 - [x] Update lifecycle and stale cache cleanup.
-- [ ] Failed cache installation behavior (blocked registration is tested; failed `cache.addAll` is not).
+- [x] Failed cache installation behavior (blocked registration is tested; failed `cache.addAll` install fails, no active worker, no populated cache, online rendering works).
 - [x] Service Worker does not block online static rendering or WASM activation.
 - [ ] Push/background sync behavior only tested where supported and explicitly enabled.
 - [x] Secure-context and browser requirements documented.
@@ -354,3 +354,4 @@ Thresholds should be set after baseline measurements. Initially:
 - [x] PWA support is opt-in and tested.
 - [x] Performance report is reproducible.
 - [x] Known limitations are published.
+

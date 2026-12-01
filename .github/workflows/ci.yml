@@ -33,6 +33,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: npm run examples:check
       - run: npm run docs:check-links
       - run: npm run test:browser
@@ -40,6 +41,7 @@ jobs:
       - run: npm run test:browser-apis
       - run: npm run test:router
       - run: npm run test:worker
+      - run: npm run test:wasm-runtime
       - run: npm run test:a11y
       - run: npm run test:performance
       - run: npm run test:pwa

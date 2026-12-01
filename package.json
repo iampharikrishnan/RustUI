@@ -15,7 +15,12 @@
     "docs:check-links": "node scripts/check-doc-links.js",
     "examples:check": "node scripts/check-examples.js",
     "test:pwa": "node scripts/pwa-browser-check.js",
-    "license:audit": "cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json"
+    "license:audit": "cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json",
+    "build:wasm-app": "node scripts/build-wasm-app.js",
+    "benchmark:runtime": "node scripts/benchmark-runtime.js",
+    "test:wasm-runtime": "node scripts/build-wasm-app.js && playwright test tests/browser/wasm-runtime.spec.js",
+    "screenshots": "node scripts/screenshots.js",
+    "test:cross-browser": "node scripts/test-cross-browser.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"

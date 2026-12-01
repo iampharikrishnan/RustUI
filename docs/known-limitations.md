@@ -41,3 +41,5 @@ loads. It is not a full compiled FastUI application or a framework comparison. S
 Browser, router, Worker, and PWA support are separate crates/artifacts. PWA output is opt-in. The
 optional Worker crate does not create workers automatically or provide an automatic synchronous
 fallback; applications choose when to offload and how to handle unavailable Workers.
+
+

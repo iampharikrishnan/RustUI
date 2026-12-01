@@ -110,3 +110,44 @@ test("PWA manifest, registration, offline shell, update cleanup, and failure fal
     await failContext.close();
   }
 });
+
+test("failed cache.addAll install does not block online rendering", async ({ browser }) => {
+  const swPath = path.join("examples", "hello-world", "dist", "sw.js");
+  const originalSw = fs.readFileSync(swPath, "utf8");
+  // inject a missing asset into APP_ASSETS so cache.addAll rejects
+  const brokenSw = originalSw.replace(
+    /const APP_ASSETS = \[(.*?)\];/s,
+    (_m, inner) => `const APP_ASSETS = [${inner}, "/__missing_cache_asset__.wasm"];`,
+  );
+  expect(brokenSw).not.toBe(originalSw);
+
+  const context = await browser.newContext();
+  try {
+    fs.writeFileSync(swPath, brokenSw);
+    const page = await context.newPage();
+    await page.goto("/");
+    // online rendering + WASM activation still work without an active SW
+    await expect(page.getByRole("heading", { name: "Hello, FastUI" })).toBeVisible();
+    await expect(page.locator("#status")).toContainText("WASM activated.");
+
+    // install failed: no active service worker; any created cache is not populated
+    const state = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const keys = await caches.keys();
+      const active = Boolean(reg && reg.active);
+      const fastuiKey = keys.find((k) => k.startsWith("fastui-"));
+      let entries = [];
+      if (fastuiKey) {
+        const cache = await caches.open(fastuiKey);
+        entries = (await cache.keys()).map((req) => new URL(req.url).pathname);
+      }
+      return { active, keys, entries };
+    });
+    expect(state.active).toBe(false);
+    expect(state.entries).toEqual([]);
+  } finally {
+    fs.writeFileSync(swPath, originalSw);
+    await context.close();
+  }
+});
+
