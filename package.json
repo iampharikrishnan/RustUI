@@ -1,0 +1,16 @@
+{
+  "name": "fastui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "size": "node scripts/size-report.js examples/hello-world/dist",
+    "benchmark": "node scripts/benchmark.js",
+    "test:browser": "playwright test tests/browser/hello-world.spec.js",
+    "test:forms": "playwright test tests/browser/forms.spec.js",
+    "test:pwa": "node scripts/pwa-browser-check.js",
+    "license:audit": "cargo-license --avoid-dev-deps --manifest-path Cargo.toml --json --output docs/licenses.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

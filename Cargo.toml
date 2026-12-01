@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/cli",
+    "crates/browser",
+    "crates/compiler",
+    "crates/pwa",
+    "crates/router",
+    "crates/runtime",
+    "crates/worker",
+    "examples/hello-world",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+
+[workspace.dependencies]
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.50"
+js-sys = "0.3.107"
+web-sys = { version = "0.3.107", features = [
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlElement",
+    "Node",
+    "Text",
+    "Window",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

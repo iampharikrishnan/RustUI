@@ -1,0 +1,10 @@
+<main class="app">
+  <h1>{title}</h1>
+  {#if ready}
+    <Card title="Items">
+      {#for item in items}
+        <li prop:hidden={item.hidden}>{item.name}</li>
+      {/for}
+    </Card>
+  {/if}
+</main>

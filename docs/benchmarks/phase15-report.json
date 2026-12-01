@@ -1,0 +1,60 @@
+{
+  "status": "scaffold-only",
+  "measuredAt": "2026-12-01T13:05:54.268Z",
+  "platform": {
+    "os": "win32 10.0.26300",
+    "node": "v24.12.0"
+  },
+  "profile": {
+    "cargo": "release",
+    "target": "wasm32-unknown-unknown",
+    "optLevel": "z",
+    "lto": true,
+    "codegenUnits": 1,
+    "panic": "abort"
+  },
+  "workloads": [
+    "minimal-hello-world",
+    "static-large-page",
+    "counter",
+    "form-multiple-bindings",
+    "conditional-region",
+    "large-list-initial-render",
+    "list-insert-remove-reorder",
+    "many-independent-signals",
+    "frequent-update",
+    "navigation",
+    "api-data-update",
+    "pwa-first-repeat-load",
+    "worker-without-offloading"
+  ],
+  "artifacts": {
+    "index.html": {
+      "raw": 385,
+      "gzip": 255,
+      "brotli": 157
+    },
+    "app.js": {
+      "raw": 658,
+      "gzip": 348,
+      "brotli": 292
+    },
+    "app.wasm": {
+      "raw": 96,
+      "gzip": 100,
+      "brotli": 81
+    }
+  },
+  "measurements": {
+    "browserTiming": "not-measured",
+    "startupTiming": "not-measured",
+    "updateTiming": "not-measured",
+    "memory": "not-measured",
+    "domMutationCount": "not-measured"
+  },
+  "limitations": [
+    "No browser automation or Playwright harness is installed.",
+    "No browser, device, CPU, cold/warm, or timing baseline was measured.",
+    "No comparison framework baseline was measured."
+  ]
+}
