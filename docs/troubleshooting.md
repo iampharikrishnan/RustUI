@@ -5,7 +5,10 @@
 - **Missing `wasm32-unknown-unknown` target:**
   Run `rustup target add wasm32-unknown-unknown`.
 - **Wrong host toolchain on Windows (`link.exe` not found):**
-  This workspace specifies `stable-x86_64-pc-windows-gnu` in `rust-toolchain.toml`. Ensure `rustup show active-toolchain` uses the GNU toolchain or install MSVC Build Tools if using MSVC.
+  `rust-toolchain.toml` selects the `stable` channel; rustup chooses the host target. Install the
+  Visual Studio C++ Build Tools for the default MSVC host, or install the GNU host toolchain and
+  set `$env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-gnu"` for your PowerShell session. Do not
+  put a host triple such as `x86_64-pc-windows-gnu` in the toolchain `channel` value.
 
 ## Build and compile diagnostics
 

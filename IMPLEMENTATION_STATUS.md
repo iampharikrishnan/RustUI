@@ -114,10 +114,15 @@ Phase 16 — Release readiness (prototype; local verification complete, release 
 
 ## Latest verification (2026-12-01)
 
+On this Windows machine, the CI-equivalent Rust checks below used
+`RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` because the default MSVC linker is unavailable.
+GitHub's Ubuntu runners use the `stable` Linux host toolchain directly.
+
 | Command | Result |
 |---|---|
 | `cargo fmt --all -- --check` | Passed. |
-| `cargo test --workspace` | Passed: 64 unit/fixture tests, including the new dev-server query/404 regression test. |
+| `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu cargo test --workspace` | Passed: 64 unit/fixture tests, including the dev-server regression test. This Windows host lacks the MSVC `link.exe`. |
+| `cargo test --workspace` without the override | Failed because `link.exe` is unavailable for the default Windows MSVC toolchain; set up Visual Studio C++ Build Tools or use the documented GNU override. |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Passed. |
 | `cargo check --workspace --target wasm32-unknown-unknown` | Passed. |
 | `cargo build --workspace --release` | Passed. |
@@ -278,6 +283,8 @@ are superseded by the latest verification table above where the same check was r
   and Safari was not probed.
 - The benchmark report is one local Windows/Chromium run with small synthetic workloads. It does not
   include stable hardware, a complete compiled application, or external framework comparisons.
+- This Windows environment lacks the MSVC linker. The project now pins the cross-platform
+  `stable` channel; local GNU-host builds require `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu`.
 - SSR/hydration and mismatch handling remain intentionally deferred.
 - Third-party license inventory exists; legal notice review remains required before distribution.
 
